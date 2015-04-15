@@ -1,0 +1,48 @@
+Occasionally there will be times when you want to exercise greater control over your table schemas. The TableModelSpec annotation has several optional fields to help you exercise greater control over how your table is defined. See the [TableModelSpec](https://github.com/yahoo/squidb/blob/master/squidb-annotations/src/com/yahoo/squidb/annotations/TableModelSpec.java) Javadocs for more information about these options.
+
+### ColumnSpec
+The ColumnSpec annotation allows you greater control over your column definitions. Fields in your model spec can be annotated with PropertyExtras like so:
+```java
+@TableModelSpec(className="Person", tableName="people")
+public class PersonSpec {
+
+    @ColumnSpec(name="fname", defaultValue="")
+    String firstName;
+
+}
+```
+
+While this will still generate a StringProperty FIRST_NAME in the generated model file, the underlying table schema will have the column name as "fname" instead of "firstName", and will have a default value of "" instead of null. See the [ColumnSpec](https://github.com/yahoo/squidb/blob/master/squidb-annotations/src/com/yahoo/squidb/annotations/ColumnSpec.java) Javadocs for all available options.
+
+### ModelMethod
+
+The ModelMethod annotation allows you to add additional methods to your model objects beyond the standard getters and setters for each property. ModelMethod can be applied to any public static method in your spec file, whose first argument is an instance of your generated model. For example:
+
+```java
+@TableModelSpec(className="Person", tableName="people")
+public class PersonSpec {
+
+    @ColumnSpec(name="fname", defaultValue="")
+    String firstName;
+
+    String lastName;
+
+    @ModelMethod
+    public static String getFullName(Person person) {
+        return person.getFirstName() + " " + person.getLastName();
+    }
+
+}
+```
+
+This will make the generated Person object have a no-argument method .getFullName():
+```java
+Person p = dao.fetch(Person.class, 1);
+String fullName = p.getFullName();
+```
+
+If you want the method to take additional arguments, just add them after the model instance argument of the static method.
+
+***
+See also:
+* [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views)

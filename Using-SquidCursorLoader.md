@@ -1,0 +1,32 @@
+SquidCursorLoader is the analogue to Android's [CursorLoader](http://developer.android.com/reference/android/content/CursorLoader.html). Instead of querying a ContentResolver to return a Cursor, it queries a DatabaseDao to return a SquidCursor. Queries done with SquidCursorLoader are asynchronous, so they won't block the UI thread waiting for the database.
+
+To construct a SquidCursorLoader, you need an instance of DatabaseDao and a SquiDB Query object. Most often, you will construct a SquidCursorLoader in the context of implementing [LoaderCallbacks](http://developer.android.com/reference/android/app/LoaderManager.LoaderCallbacks.html):
+
+```java
+LoaderCallbacks<SquidCursor<Person>> votersLoaderCallbacks =
+        new LoaderCallbacks<SquidCursor<Person>>() {
+    @Override
+    public Loader<SquidCursor<Person>> onCreateLoader(int id, Bundle args) {
+        Query query = Query.select(Person.PROPERTIES).where(Person.AGE.gt(18));
+        SquidCursorLoader<Person> loader =
+                new SquidCursorLoader<Person>(context, dao, Person.class, query);
+        return loader;
+    }
+    /* other methods */
+};
+```
+
+Optionally, you can call setNotificationUri() to register a Uri to listen for changes on. If the Uri is notified of changes, the loader will be refreshed:
+```java
+SquidCursorLoader<Person> loader =
+        new SquidCursorLoader<Person>(context, dao, Person.class, query);
+loader.setNotificationUri(Person.CONTENT_URI);
+```
+
+***
+
+See also:
+* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [The SquiDB query language](https://github.com/yahoo/squidb/wiki/The-SquiDB-query-language)
+* [Using SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor)
+* [Using SquidCursorAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidCursorAdapter)
