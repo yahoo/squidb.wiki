@@ -176,7 +176,7 @@ case FACULTY_ID: // content://authority/faculty/#
 
 #### Using a "Subquery Model"
 
-Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a SubqueryModel like the following: [ContractCourse spec](https://gist.github.com/jdkoren/c9eca9a60aee2515164b)
+Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a "Subquery Model" like the following: [ContractCourse spec](https://gist.github.com/jdkoren/c9eca9a60aee2515164b)
 
 The `IN_PROGRESS` property is the only one that does not reference an existing Property in another model; instead it is a BooleanProperty built from a Function. Let's add the projection map as well as some new cases to the switch in `.query()`:  
 
@@ -236,7 +236,7 @@ FROM (
 [ORDER BY <sortOrder>]
 ```
 
-The "Subquery Model" allows us to add the column that isn't in the database, thus reconciling the difference between the contract and the schema. You have complete control of the subquery--and thus the "table"--that the caller will be selecting from, giving you the opportunity to add columns, hide columns, and alias columns however is necessary to meet your public API. "Subquery Models" are consequently very powerful; arguably, we could have used one for the Faculty entity as well.
+The "Subquery Model" allows us to add the column that isn't in the database, thus reconciling the difference between the contract and the schema. You have complete control of the subquery--and thus the data source--that the caller will be selecting from, giving you the opportunity to add columns, hide columns, and alias columns however is necessary to meet your public API. "Subquery Models" are consequently very powerful; arguably, we could have used one for the Faculty entity as well.
 
 #### Using ViewModel
 
@@ -254,7 +254,7 @@ GROUP BY students._id;
 
 This query joins three tables: students, courses, and course_completions. Only columns from the students table are kept since the others will be collapsed by the GROUP BY clause on students._id. Additionally, we are selecting two more columns that are computed by functions.
 
-Here's our ModelSpec file: (NEEDS LINK)
+Here's our ModelSpec file: [ContractStudent spec](https://gist.github.com/jdkoren/05ef6d84573d515fbedd)
 
 We also need to add this view to our database, which may require a version upgrade (note the additon of both a ```getViews()``` override and a new case in ```onUpgrade()```:
 
@@ -282,7 +282,7 @@ public class UniversityDatabase extends AbstractDatabase {
 }
 ```
 
-With the view created, Queries on the Students URIs will behave exactly as the queries on Courses URIs do. We specify `ContractStudent.VIEW` as the table for the builder and provide a ProjectionMap as before:
+With the view created, queries on the Students URIs will behave exactly as the queries on Courses URIs do. We specify `ContractStudent.VIEW` as the data source for the builder and provide a ProjectionMap as before:
 
 ```java
 public class UniversityProvider extends ContentProvider {
@@ -331,15 +331,16 @@ The remaining queries can be implemented now using the existing constructs and s
 public class UniversityProvider extends ContentProvider {
     ...
 
-    private Query buildCoursesJoinCourseCompletionsQuery(String[] projection, String selection, String[] selectionArgs,
-            String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder(COURSES_JOIN_COURSE_COMPLETIONS_PROJECTION_MAP);
-        builder.setStrict(true);
+    private Query buildCoursesJoinCourseCompletionsQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
         SqlTable subquery = Query.select(ContractCourse.PROPERTIES).selectMore(CourseCompletion.GRADE)
                 .from(ContractCourse.SUBQUERY)
                 .innerJoin(CourseCompletion.TABLE, CourseCompletion.COURSE_ID.eq(ContractCourse.ID))
                 .as("subquery");
-        return builder.buildQuery(subquery, projection, selection, selectionArgs, sortOrder);
+        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+                .setStrict(true)
+                .setProjectionMap(COURSES_JOIN_COURSE_COMPLETIONS_PROJECTION_MAP)
+                .setDataSource(subquery);
+        return builder.build(projection, selection, selectionArgs, sortOrder);
     }
 }
 ```
@@ -362,7 +363,7 @@ values.put(Students.GPA, 10.0f);
 
 Clearly a GPA of 10.0 is not feasible, but moreover we shouldn't allow a third party to directly manipulate a student's GPA in the first place. The same is true of a caller trying to insert a value for Courses.IN_PROGRESS from the contract.
 
-Because we use an intermediary ViewModel or SubqueryModel for these, we can handle both of the concerns outlined above. We simply create an instance of the ViewModel or SubqueryModel and map it back to the actual model we want to insert.
+Because we use an intermediary ViewModel or "Subquery Model" for these, we can handle both of the concerns outlined above. We simply create an instance of the ViewModel or "Subquery Model" and map it back to the actual model we want to insert.
 
 ```java
 public class UniversityProvider extends ContentProvider {
@@ -375,7 +376,10 @@ public class UniversityProvider extends ContentProvider {
         TableModel model;
         switch (URI_MATCHER.match(uri)) {
         case FACULTY: { // content://authority/faculty
-            model = new FacultyMember(values);
+            FacultyMember newFaculty = new FacultyMember();
+            newFaculty.setName(values.getAsString(Faculty.NAME));
+            newFaculty.setDepartment(values.getAsString(Faculty.DEPARTMENT));
+            model = newFaculty;
             break;
         }
         case STUDENTS: { // content://authority/students
@@ -406,7 +410,7 @@ public class UniversityProvider extends ContentProvider {
 
 In the STUDENTS case, we create a Student to insert by mapping from a ContractStudent built with the caller's ContentValues. If, for example, the ContentValues contained `Students.GPA` as a key, that's fine; the `mapToModel()` call will only transfer properties of the ViewModel (ContractStudent) that originate from the destination model (Student). The instance of Student will not have this value and we can proceed to insert it without fear. The COURSES case is handled the same way.
 
-The Faculty entity uses the same column names in the contract as the actual table, so we can insert the values directly. If we want to start aliasing columns in the faculty table, we should start using a SubqueryModel for that.
+In the case of Faculty, where the contract column names match the actual column names, we make a "safe" instance of FacultyMember to insert. If we want to start aliasing columns in the faculty table, it would be a good idea to start using a "Subquery Model" for that and treat inserts the same way as we do the other entities.
 
 #### Updates
 
