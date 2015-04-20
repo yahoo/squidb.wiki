@@ -176,7 +176,7 @@ case FACULTY_ID: // content://authority/faculty/#
 
 #### Using a "Subquery Model"
 
-Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a SubqueryModel like the following: (NEEDS LINK)
+Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a SubqueryModel like the following: [ContractCourse spec](https://gist.github.com/jdkoren/c9eca9a60aee2515164b)
 
 The `IN_PROGRESS` property is the only one that does not reference an existing Property in another model; instead it is a BooleanProperty built from a Function. Let's add the projection map as well as some new cases to the switch in `.query()`:  
 
