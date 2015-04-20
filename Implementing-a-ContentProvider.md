@@ -149,19 +149,21 @@ public class UniversityProvider extends ContentProvider {
         }
 
         SquidCursor<?> cursor = databaseDao.query(null, query);
-        cursor.setNotificationUri(getContext().getContentResolver(), uri);
         return cursor;
     }
 
     private Query buildFacultyQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder(FACULTY_PROJECTION_MAP);
-        builder.setStrict(true);
-        query = builder.buildQuery(FacultyMember.TABLE, projection, selection, selectionArgs, sortOrder);
+        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+                .setStrict(true)
+                .setProjectionMap(FACULTY_PROJECTION_MAP)
+                .setDataSource(FacultyMember.TABLE)
+                .setDefaultOrder(FacultyMember.NAME.asc();
+        return builder.build(projection, selection, selectionArgs, sortOrder);
     }
 }
 ```
 
-The call to `.buildQuery()` will evaluate the caller's projection against the ProjectionMap. Items that are not found in the ProjectionMap will either be omitted or will throw an exception, depending on whether you have enabled strict mode in the ContentProviderQueryBuilder. This ensures no column names other than the ones you allow are ever used in a query. If the caller provides a null or empty projection, a default projection will be created with the Fields in the ProjectionMap, so your query always selects explicit columns and never selects `*`.
+The call to `.build()` will evaluate the caller's projection against the ProjectionMap. Items that are not found in the ProjectionMap will either be omitted or will throw an exception, depending on whether you have enabled strict mode in the ContentProviderQueryBuilder. This ensures no column names other than the ones you allow are ever used in a query. If the caller provides a null or empty projection, a default projection will be created with the Fields in the ProjectionMap, so your query always selects explicit columns and never selects `*`.
 
 Querying a faculty member by ID is the same with the addition of an extra WHERE criterion:
 
@@ -172,11 +174,11 @@ case FACULTY_ID: // content://authority/faculty/#
     break;
 ```
 
-#### Using SubqueryModel
+#### Using a "Subquery Model"
 
 Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a SubqueryModel like the following: (NEEDS LINK)
 
-The `IN_PROGRESS` property is the only one that does not reference an existing Property in another model; instead it is a BooleanProperty built from a Function. Additionally, we're using the alias argument of @ViewQuery to alias the properties with their contract names, which lets us build our ProjectionMap a little more easily. Let's add that as well as some new cases to the switch in `.query()`:  
+The `IN_PROGRESS` property is the only one that does not reference an existing Property in another model; instead it is a BooleanProperty built from a Function. Let's add the projection map as well as some new cases to the switch in `.query()`:  
 
 ```java
 public class UniversityProvider extends ContentProvider {
@@ -206,16 +208,17 @@ public class UniversityProvider extends ContentProvider {
         }
 
         SquidCursor<?> cursor = databaseDao.query(null, query);
-        cursor.setNotificationUri(getContext().getContentResolver(), uri);
         return cursor;
     }
 
     ...
 
     private Query buildCoursesQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder(COURSES_PROJECTION_MAP);
-        builder.setStrict(true);
-        query = builder.buildQuery(ContractCourse.SUBQUERY, projection, selection, selectionArgs, sortOrder);
+        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+                .setStrict(true)
+                .setProjectionMap(COURSES_PROJECTION_MAP)
+                .setDataSource(ContractCourse.SUBQUERY);
+        return builder.build(projection, selection, selectionArgs, sortOrder);
     }
 }
 ```
@@ -223,18 +226,21 @@ public class UniversityProvider extends ContentProvider {
 This should look extremely similar to how we handled Faculty URIs. We still use the ProjectionMap, and now we specify `ContractCourse.SUBQUERY` as the table to select from. This is actually not a table, but an inner SELECT aliased to a table name. The statement that is built and executed will look like this:
 
 ```sql
-SELECT contract_courses._id, contract_courses.code, ... FROM
-    (SELECT courses._id, courses.code, ..., CASE WHEN strftime('%s', 'now') * 1000 BETWEEN
-    courses.start_date AND courses.end_date THEN 1 ELSE 0 END AS in_progress FROM courses)
-    AS contract_courses
-[WHERE <selection>] [ORDER BY <sortOrder>]
+SELECT contract_courses._id AS _id, contract_courses.code AS code, ...
+FROM (
+    SELECT courses._id, courses.code, ..., CASE WHEN strftime('%s', 'now') * 1000 BETWEEN
+    courses.start_date AND courses.end_date THEN 1 ELSE 0 END AS in_progress 
+    FROM courses
+) AS contract_courses
+[WHERE <selection>]
+[ORDER BY <sortOrder>]
 ```
 
-The SubqueryModel allows us to add the column that isn't in the database, thus reconciling the difference between the contract and the schema. You have complete control of the subquery--and thus the "table"--that the caller will be selecting from, giving you the opportunity to add columns, hide columns, and alias columns however is necessary to meet your public API. SubqueryModels are consequently very powerful; arguably, we could have used one for the Faculty entity as well.
+The "Subquery Model" allows us to add the column that isn't in the database, thus reconciling the difference between the contract and the schema. You have complete control of the subquery--and thus the "table"--that the caller will be selecting from, giving you the opportunity to add columns, hide columns, and alias columns however is necessary to meet your public API. "Subquery Models" are consequently very powerful; arguably, we could have used one for the Faculty entity as well.
 
 #### Using ViewModel
 
-For the Students entity, we want to do more or less that same thing we did with Courses, only this time we will create a View. Some queries will select from the view, while others may perform a join on the view, so this seems like a good choice. Let's start with the query for this view:
+For the Students entity, we want to do more or less that same thing we did with Courses, only this time we will create an actual View. Some queries will select from the view, while others may perform a join on the view, so this seems like a good choice. Let's start with the query for this view:
 
 ```sql
 SELECT students._id AS _id, students.name AS name, students.enroll_date AS enroll_date,
@@ -250,29 +256,29 @@ This query joins three tables: students, courses, and course_completions. Only c
 
 Here's our ModelSpec file: (NEEDS LINK)
 
-We also need to add this view to our database, which may require a version upgrade:
+We also need to add this view to our database, which may require a version upgrade (note the additon of both a ```getViews()``` override and a new case in ```onUpgrade()```:
 
 ```java
 public class UniversityDatabase extends AbstractDatabase {
-	public static final int VERSION = 2;
+    public static final int VERSION = 2;
 
-	...
+    ...
 
-	@Override
-	protected View[] getViews() {
-	    // add this for new installs
-	    return new View[] { ContractStudent.VIEW };
-	}
+    @Override
+    protected View[] getViews() {
+        // add this for new installs
+        return new View[] { ContractStudent.VIEW };
+    }
 
-	@Override
-	protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-	    switch(oldVersion) {
-	    case 1:
-	        // add this for upgrades from prior versions of the db
-	        tryCreateView(ContractStudent.VIEW);
-	    }
-	    return true;
-	}
+     @Override
+     protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        switch(oldVersion) {
+        case 1:
+            // add this for upgrades from prior versions of the db
+            tryCreateView(ContractStudent.VIEW);
+        }
+        return true;
+    }
 }
 ```
 
@@ -304,7 +310,6 @@ public class UniversityProvider extends ContentProvider {
         }
 
         SquidCursor<?> cursor = databaseDao.query(null, query);
-        cursor.setNotificationUri(getContext().getContentResolver(), uri);
         return cursor;
     }
 
