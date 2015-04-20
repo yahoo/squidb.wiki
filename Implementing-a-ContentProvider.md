@@ -57,7 +57,7 @@ TABLE course_completions
     _id, student_id, course_id, grade
 ```
 
-ModelSpec files for each of these can be seen here: (NEEDS LINK)
+ModelSpec files for each of these can be seen here: [Model Specs](https://gist.github.com/jdkoren/8af69670cee8c88e28e9)
 
 Here are the types of URIs a consumer might expect to be able to query (sans the content://authority):
 <table>
@@ -97,7 +97,8 @@ Courses { _id, code, start_date, end_date, credits, instructor, in_progress }
 
 Notice that for Students and Courses there are some additional columns not defined in the schema (`credits_earned`, `gpa`, and `in_progress`), but these are data that would be sensible to provide to a consumer. Additionally, Faculty does not return some data that should remain private (`social_security_number`). As mentioned before, we want to treat URIs as "perspectives" of the data; to create suitable perspectives, we need to hide some columns from one entity and fabricate new columns in other entities. The tools described earlier will help us reconcile these disparities.
 
-We can build a contract now that looks like this: [Model Specs](https://gist.github.com/jdkoren/8af69670cee8c88e28e9)
+We can build a contract now that looks like this: [UniversityContract]
+(https://gist.github.com/jdkoren/29308a5bb10583e27ad3)
 
 ### Query
 
