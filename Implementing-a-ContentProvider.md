@@ -306,7 +306,7 @@ public class UniversityProvider extends ContentProvider {
     		query.where(ContractStudent.ID.eq(ContentUris.parseId(uri));
             break;
         default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
+            throw new UnsupportedOperationException("Unsupported uri: " + uri);
         }
 
         SquidCursor<?> cursor = databaseDao.query(null, query);
@@ -394,7 +394,7 @@ public class UniversityProvider extends ContentProvider {
         }
         /* Other cases omitted */
         default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
+            throw new UnsupportedOperationException("Unsupported uri: " + uri);
         }
 
         if (databaseDao.createNew(model)) {
@@ -410,7 +410,7 @@ public class UniversityProvider extends ContentProvider {
 
 In the STUDENTS case, we create a Student to insert by mapping from a ContractStudent built with the caller's ContentValues. If, for example, the ContentValues contained `Students.GPA` as a key, that's fine; the `mapToModel()` call will only transfer properties of the ViewModel (ContractStudent) that originate from the destination model (Student). The instance of Student will not have this value and we can proceed to insert it without fear. The COURSES case is handled the same way.
 
-In the case of Faculty, where the contract column names match the actual column names, we make a "safe" instance of FacultyMember to insert. If we want to start aliasing columns in the faculty table, it would be a good idea to start using a "Subquery Model" for that and treat inserts the same way as we do the other entities.
+In FACULTY case, where the contract column names match the actual column names, we make a "safe" instance of FacultyMember to insert. If we want to start aliasing columns in the faculty table, it would be a good idea to start using a "Subquery Model" for that and treat inserts the same way as we do the other entities.
 
 #### Updates
 
@@ -426,10 +426,20 @@ public class UniversityProvider extends ContentProvider {
     public Uri update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
         int numUpdated;
         switch (URI_MATCHER.match(uri)) {
+        case FACULTY: { // content://authority/faculty
+            FacultyMember template = new FacultyMember();
+            template.setName(values.getAsString(Faculty.NAME));
+            template.setDepartment(values.getAsString(Faculty.DEPARTMENT));
+            numUpdated = databaseDao.update(Criterion.fromRawSelection(selection, selectionArgs), template);
+            break;
+        }
         case STUDENTS: { // content://authority/students
             ContractStudent contractStudent = new ContractStudent(values);
             Student template = contractStudent.mapToModel(new Student());
-            numUpdated = databaseDao.update(Criterion.fromRawSelection(selection, selectionArgs), template);
+            Query query = Query.select(ContractStudent.ID)
+                    .from(ContractStudent.VIEW)
+                    .where(Criterion.fromRawSelection(selection, selectionArgs));
+            numUpdated = databaseDao.update(Student.ID.in(query), template);
             break;
         }
         case STUDENTS_ID: { // content://authority/students/#
@@ -441,7 +451,7 @@ public class UniversityProvider extends ContentProvider {
         }
         /* Other cases omitted */
         default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
+            throw new UnsupportedOperationException("Unsupported uri: " + uri);
         }
 
         if (numUpdated > 0) {
@@ -452,12 +462,13 @@ public class UniversityProvider extends ContentProvider {
 }
 ```
 
-Note that for the URIs corresponding to a particular row, we only consider the row ID in the URI, so the caller's selection is unused. We like this approach, but your situation may require something different. If you wanted to include the caller's selection, you could do everything with Criterions and DatabaseDao.update():
+For FACULTY the contract names match the column names, so it's possible to update directly. Again we're creating a "safe" instance of the FacultyMember, as we did with inserts, to prevent potential mistakes or exploits. For the other entities this isn't necessary because .mapToModel() will only map back valid column names. However, in those cases we have to reconcile which rows should be updated.
 
-```java
-Criterion where = TableModel.ID.eq(ContentUris.parseId(uri)).and(Criterion.fromRawSelection(selection, selectionArgs));
-numUpdated = databaseDao.update(where, template);
-```
+For STUDENTS, because the caller's selection is based on columns of the view, we cannot simply update the table directly. Instead we select the set of IDs from that view to determine the rows that get updated. Alternatively, you could run this query separately and delete rows individually; such an approach would be ideal for situations where individual deletes can have side effects.
+
+For URIs that match a single row, we've made a conscious decision to base the update on the ID from the URI and ignore the caller's selection, as it doesn't seem sensible to provide a selection with such a URI. Here is the STUDENTS_ID case:
+
+Your provider may have different semantics, and that's fine; you can always combine Criterions if necessary.
 
 #### Deletes
 
