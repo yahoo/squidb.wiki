@@ -26,14 +26,16 @@ To protect against this, use ContentProviderQueryBuilder and ProjectionMap. Thes
 ```java
 ProjectionMap map = new ProjectionMap();
 map.putAll(MyModel.PROPERTIES);
-ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder(map);
-builder.setStrict(true);
-Query query = builder.buildQuery(MyModel.TABLE, projection, selection, selectionArgs, sortOrder);
+ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+        .setStrict(true)
+        .setProjectionMap(map)
+        .setDataSource(MyModel.TABLE);
+Query query = builder.build(projection, selection, selectionArgs, sortOrder);
 ```
 
 The ProjectionMap stores the properties that constitute a valid projection. In this case, all properties of the model called MyModel are present and mapped to their current names. (You can also map properties to other names as well.)
 
-Because a ProjectionMap was provided to the ContentProviderQueryBuilder, the call to `.buildQuery()` will compare the caller's projection to the elements of the ProjectionMap. Any items not found in the ProjectionMap are either ignored or will throw an exception, depending on whether or not you have enabled "strict mode" in the ContentProviderQueryBuilder. In the code sample above, the malicious projection would cause an exception to be thrown.
+Because a ProjectionMap was provided to the ContentProviderQueryBuilder, the call to `.build()` will compare the caller's projection to the elements of the ProjectionMap. Any items not found in the ProjectionMap are either ignored or will throw an exception, depending on whether or not you have enabled "strict mode" in the ContentProviderQueryBuilder. In the code sample above, the malicious projection would cause an exception to be thrown.
 
 ### Selections with strangeness
 
