@@ -240,7 +240,7 @@ The "Subquery Model" allows us to add the column that isn't in the database, thu
 
 #### Using ViewModel
 
-For the Students entity, we want to do more or less that same thing we did with Courses, only this time we will create an actual View. Some queries will select from the view, while others may perform a join on the view, so this seems like a good choice. Let's start with the query for this view:
+For the Students entity, we want to do more or less that same thing we did with Courses, only this time we will create an actual SQLite view. Some queries will select from the view, while others may perform a join on the view, so this seems like a good choice. Let's start with the query for this view:
 
 ```sql
 SELECT students._id AS _id, students.name AS name, students.enroll_date AS enroll_date,
@@ -256,7 +256,7 @@ This query joins three tables: students, courses, and course_completions. Only c
 
 Here's our ModelSpec file: [ContractStudent spec](https://gist.github.com/jdkoren/05ef6d84573d515fbedd)
 
-We also need to add this view to our database, which may require a version upgrade (note the additon of both a ```getViews()``` override and a new case in ```onUpgrade()```:
+We also need to add this view to our database, which may require a version upgrade (note the addition of both a ```getViews()``` override and a new case in ```onUpgrade()```:
 
 ```java
 public class UniversityDatabase extends AbstractDatabase {
@@ -316,9 +316,11 @@ public class UniversityProvider extends ContentProvider {
     ...
 
     private Query buildStudentsQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder(STUDENTS_PROJECTION_MAP);
-        builder.setStrict(true);
-        query = builder.buildQuery(ContractStudent.VIEW, projection, selection, selectionArgs, sortOrder);
+        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+                .setStrict(true)
+                .setProjectionMap(STUDENTS_PROJECTION_MAP)
+                .setDataSource(ContractStudent.VIEW);
+        return builder.build(projection, selection, selectionArgs, sortOrder);
     }
 }
 ```
@@ -345,7 +347,7 @@ public class UniversityProvider extends ContentProvider {
 }
 ```
 
-A more complete implementation of the provider can be seen here: (NEEDS LINK)
+A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
 
 ### Other CRUD operations
 
@@ -392,7 +394,6 @@ public class UniversityProvider extends ContentProvider {
             model = contractCourse.mapToModel(new Course());
             break;
         }
-        /* Other cases omitted */
         default:
             throw new UnsupportedOperationException("Unsupported uri: " + uri);
         }
@@ -412,9 +413,11 @@ In the STUDENTS case, we create a Student to insert by mapping from a ContractSt
 
 In FACULTY case, where the contract column names match the actual column names, we make a "safe" instance of FacultyMember to insert. If we want to start aliasing columns in the faculty table, it would be a good idea to start using a "Subquery Model" for that and treat inserts the same way as we do the other entities.
 
+A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
+
 #### Updates
 
-Updates are similar to inserts in that for some entities we will want to use `.mapToModel()` to transform the caller's ContentValues into a model we can work with directly. One difference is that we will sometimes use `DatabaseDao.saveExisting()` instead of `DatabaseDao.update()`. Here is sample code for handling the STUDENTS and STUDENTS_ID cases so you can compare the implementations:
+Updates are similar to inserts in that for some entities we will want to use .mapToModel() to transform the caller's ContentValues into a model we can work with directly. What makes this difficult however is that the caller's selection and selectionArgs are based on the contract column names, not the actual column names. Consider these sample cases:
 
 ```java
 public class UniversityProvider extends ContentProvider {
@@ -466,13 +469,13 @@ For FACULTY the contract names match the column names, so it's possible to updat
 
 For STUDENTS, because the caller's selection is based on columns of the view, we cannot simply update the table directly. Instead we select the set of IDs from that view to determine the rows that get updated. Alternatively, you could run this query separately and delete rows individually; such an approach would be ideal for situations where individual deletes can have side effects.
 
-For URIs that match a single row, we've made a conscious decision to base the update on the ID from the URI and ignore the caller's selection, as it doesn't seem sensible to provide a selection with such a URI. Here is the STUDENTS_ID case:
+For URIs that match a single row, we've made a conscious decision to base the update on the ID from the URI and call ```databaseDao.saveExisting()```, ignoring the caller's selection because it doesn't seem sensible to have a selection with such a URI. Your provider may have different semantics, and that's fine; you can always combine Criterions if necessary and use ```databaseDao.update()```.
 
-Your provider may have different semantics, and that's fine; you can always combine Criterions if necessary.
+A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
 
 #### Deletes
 
-As we did with updates, we will handle deletes with one of two methods depending on the structure of the URI that was matched. See the note above about ignoring the caller's selection for row URIs and how to implement this differently if you want to include the caller's selection.
+Deletes can be handled using similar patterns as the ones used for updates. Here are the same three cases that were demonstrated in updates:
 
 ```java
 public class UniversityProvider extends ContentProvider {
@@ -484,12 +487,19 @@ public class UniversityProvider extends ContentProvider {
     public Uri delete(Uri uri, String selection, String[] selectionArgs) {
         int numDeleted;
         switch (URI_MATCHER.match(uri)) {
+        case FACULTY: { // content://authority/faculty
+            numDeleted = databaseDao.deleteWhere(FacultyMember.class, Criterion.fromRawSelection(selection, selectionArgs));
+        }
         case STUDENTS: { // content://authority/students
-            numDeleted = databaseDao.deleteWhere(Student.class, Criterion.fromRawSelection(selection, selectionArgs));
+            Query query = Query.select(ContractStudent.ID)
+                    .from(ContractStudent.VIEW)
+                    .where(Criterion.fromRawSelection(selection, selectionArgs));
+            numDeleted = databaseDao.deleteWhere(Student.class, Student.ID.in(query));
             break;
         }
         case STUDENTS_ID: { // content://authority/students/#
-            numDeleted = databaseDao.delete(Student.class, ContentUris.parseId(uri)) ? 1 : 0;
+            long id = ContentUris.parseId(uri);
+            numDeleted = databaseDao.delete(Student.class, id) ? 1 : 0;
             break;
         }
         ...
@@ -505,4 +515,10 @@ public class UniversityProvider extends ContentProvider {
 }
 ```
 
-To see the complete implementations of these methods, view the full provider code here: (NEEDS LINK)
+A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
+
+### Other considerations
+
+For demonstrative purposes, the UniversityProvider sample code implements all operations for as many URIs as possible. In reality, you may not want to support all operations for all the entities. In particular, you may not want to allow deletes at all, or you may want to support them by way of "soft" deletes, where a row is marked as deleted somehow but is not actually removed.
+
+One area that hasn't been discussed is how to modify the ```course_completions``` table. We've already decided that this table should not be visible to the outside world, so the public contract should never contain information about it, but we may still want to perform read or write operations on that table through the ContentProvider. In that case, we should use permissions to protect URIs that map to that table. Additionally, there are numerous other operations that would alter this table's data as a side effect, such as updating or removing a course. For now we will leave those implementations as an exercise to the reader.
