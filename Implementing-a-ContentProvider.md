@@ -16,9 +16,9 @@ ProjectionMap <link> is a simple mapping from Strings to Fields. It serves sever
 
 ### ContentProviderQueryBuilder
 
-ContentProviderQueryBuilder [link] is a lightweight helper class that is responsible for taking raw arguments passed to your provider's `.query()` method and transforming them into SquiDB objects so you can use them in a Query. You provide it a ProjectionMap and a suitable default ordering in advance (both optional), then use it to construct Query objects incorporating the caller's arguments.
+ContentProviderQueryBuilder is a lightweight helper class that is responsible for taking raw arguments passed to your provider's `.query()` method and transforming them into SquiDB objects so you can use them in a Query. You provide it a ProjectionMap, a data source (like a Table), and a suitable default ordering in advance (if applicable), then use it to construct Query objects incorporating the caller's arguments.
 
-ContentProviderQueryBuilder can operate with "strict mode" turned on or off. For reasons that will be explained under Protecting against Injection, you should always provide a ProjectionMap and you should always enable strict mode when handling arguments from a third party caller.
+ContentProviderQueryBuilder can operate with "strict mode" turned on or off. For reasons that will be explained under [Protecting against Injection](https://github.com/yahoo/squidb/wiki/Protecting-against-SQL-Injection), you should always provide a ProjectionMap and you should always enable strict mode when handling arguments from a third party caller.
 
 ## Building a ContentProvider
 
@@ -42,7 +42,7 @@ We Brethren of the Tentacle believe this is not the best approach. Instead, we a
 
 ### Defining a Contract
 
-A common practice is to publish a ContentProvider API as a "contract" class, similar to [ContactsContract](https://developer.android.com/reference/android/provider/ContactsContract.html) or [CalendarContract](https://developer.android.com/reference/android/provider/CalendarContract.html). We recommend looking at your contract as if you were a third party, defining the URIs that make the most sense as a consumer of your ContentProvider, and then using SquiDB to bridge the gap between your schema and your contract.
+A common practice is to publish a ContentProvider API as a "contract" class, similar to [ContactsContract](https://developer.android.com/reference/android/provider/ContactsContract.html) or [CalendarContract](https://developer.android.com/reference/android/provider/CalendarContract.html). We recommend looking at your contract as if you were a third party, defining the URIs that make the most sense as a consumer of your ContentProvider's data, and then using SquiDB to bridge the gap between your schema and your contract.
 
 Let's create a hypothetical schema and a hypothetical API, and see how we can build a ContentProvider to support our creation. Here are some tables that model (in a _**very**_ sophisticated way) a university:
 
