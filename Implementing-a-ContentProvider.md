@@ -4,11 +4,11 @@ The good news is SquiDB includes a handful of features that integrate well with 
 
 ## Tools
 
-### ViewModels and SubqueryModels
+### ViewModels and "Subquery Models"
 
 ViewModels are SquiDB models whose properties reference those of other models and whose data is represented by a View in the database. A more thorough explanation of ViewModels is found on the page [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views).
 
-SubqueryModels are exactly the same as ViewModels, except instead of generating a View, SquiDB generates a SqlTable called `SUBQUERY` from the @ViewQuery annotated Query object. You can create a SubqueryModel by adding `isSubquery="true"` to the @ViewModelSpec definition. Just like ViewModels, SubqueryModels can be mapped back to their constituent models.
+"Subquery Models" are exactly the same as ViewModels, except instead of generating a View, SquiDB generates a SqlTable called `SUBQUERY` from the @ViewQuery annotated Query object. You can create a "Subquery Model" by adding `isSubquery="true"` to the @ViewModelSpec definition. Just like ViewModels, "Subquery Models" can be mapped back to their constituent models.
 
 ### ProjectionMap
 
