@@ -93,7 +93,7 @@ public class MyDatabase extends AbstractDatabase {
     @Override
     protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         switch(oldVersion) {
-        case 2:
+        case 1:
             tryExecStatement(Update.table(Employee.TABLE).set(Employee.DEPT_CODE, 10)
                     .where(Employee.DEPT_CODE.eq(20)));
             tryExecStatement(Update.table(Department.TABLE).set(Department.NAME, "Finance & Accounting")
@@ -108,7 +108,7 @@ public class MyDatabase extends AbstractDatabase {
 ## Triggers
 Triggers allow you to execute predefined statements in response to certain database events. Triggers can be made to fire before or after an insert, update, or delete operation on a table, or instead of any of those operations on a view. Triggers are built on top of the other statement types that have been presented so far (Insert, Update, Delete, and Query). For each row affected by the operation, all the statements of the trigger will execute once.
 
-You can supply Criterions to build a WHEN clause that restricts which affected rows actually cause the trigger statements to execute. The WHEN clause and any statements executed by the trigger can reference the old value (for updates and deletes) and new value (for inserts and updates) of a column in the affect ed row. To obtain properties for such references, use the static Trigger.oldValueOf() and Trigger.newValueOf() methods.
+You can supply Criterions to build a WHEN clause that restricts which affected rows actually cause the trigger statements to execute. The WHEN clause and any statements executed by the trigger can reference the old value (for updates and deletes) and new value (for inserts and updates) of a column in the affected row. To obtain properties for such references, use the static Trigger.oldValueOf() and Trigger.newValueOf() methods.
 
 The following code sets up a trigger to fire whenever a user's score crosses a threshold value and inserts some data to an achievements table.
 ```java
