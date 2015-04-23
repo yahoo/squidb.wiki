@@ -1,48 +1,18 @@
-ContentProviders are tricky. Unfortunately SquiDB can't generate a ContentProvider for you like it can generate model classes. The amount of variation and flexibility with what you can do inside a ContentProvider--and the amount of care that must be taken when you expose your data to the outside world--makes such automations extremely difficult. We have some ideas in mind to make it easier, but nothing ready to be announced.
+ContentProviders are tricky. While SquiDB can't generate a ContentProvider for you like it can generate models, it does provide some simple yet powerful tools to help you think about and build classes that support exposing your data through a ContentProvider, while reconciling differences between your public-facing API ("contract") and the actual schema you use internally.
 
-The good news is SquiDB includes a handful of features that integrate well with standard patterns used to implement ContentProviders and takes into account a variety of complications when you have a public facing API for your private data. We'll introduce the tools first, and then we'll build a hypothetical ContentProvider that leverages them.
+### Motivation
+Let's start with the problem statement:
 
-## Tools
-
-### ViewModels and "Subquery Models"
-
-ViewModels are SquiDB models whose properties reference those of other models and whose data is represented by a View in the database. A more thorough explanation of ViewModels is found on the page [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views).
-
-"Subquery Models" are exactly the same as ViewModels, except instead of generating a View, SquiDB generates a SqlTable called `SUBQUERY` from the @ViewQuery annotated Query object. You can create a "Subquery Model" by adding `isSubquery="true"` to the @ViewModelSpec definition. Just like ViewModels, "Subquery Models" can be mapped back to their constituent models.
-
-### ProjectionMap
-
-ProjectionMap <link> is a simple mapping from Strings to Fields. It serves several purposes: validating column names passed in a projection, converting projection elements into Fields for a Query, and providing a default projection when a null or empty projection is provided by the caller. It is used together with ContentProviderQueryBuilder.
-
-### ContentProviderQueryBuilder
-
-ContentProviderQueryBuilder is a lightweight helper class that is responsible for taking raw arguments passed to your provider's `.query()` method and transforming them into SquiDB objects so you can use them in a Query. You provide it a ProjectionMap, a data source (like a Table), and a suitable default ordering in advance (if applicable), then use it to construct Query objects incorporating the caller's arguments.
-
-ContentProviderQueryBuilder can operate with "strict mode" turned on or off. For reasons that will be explained under [Protecting against Injection](https://github.com/yahoo/squidb/wiki/Protecting-against-SQL-Injection), you should always provide a ProjectionMap and you should always enable strict mode when handling arguments from a third party caller.
-
-## Building a ContentProvider
-
-### Motivations
-
-Let's make a few assumptions:
-
-1. We have some number of model classes generated from ModelSpec files.
-2. We have a subclass of AbstractDatabase
-3. We have data that we want to share with other apps
-
-Point #3 might not apply to your app, but it motivates use of the tools described above and the patterns that will be introduced later.
-
-ContentProvider operations are addressed using URIs. In other solutions that try to automate a ContentProvider, often tables and rows are mapped to URIs of the form `content://authority/table` and `content://authority/table/id`, respectively. While it seems natural to do so, this approach has some drawbacks:
-
-* How do you execute a query with joins or compound selects in such a model? Where do you inject such logic into those providers? How do you automate URIs for that?
-* When you document your provider's URIs as an API for third parties, you are necessarily revealing your schema to the world. ContentProviders are not just a means for exposing your data; they are just as much a means for _hiding_ your data.
-* If your published API is strictly tied to your schema and your schema changes, you will adversely affect clients that have compiled against prior versions of your API. You are forced to decide between maintaining the same schema, or breaking compatibility with existing third parties.
-
-We Brethren of the Tentacle believe this is not the best approach. Instead, we advise that a content URI should correspond to a particular "perspective" or subset of the data; it need not be from a particular table, nor a single table, nor any table at all. There need not be a URI per table nor a table per URI.
+1. You have a database containing some tables. These tables are represented by model specs.
+2. You'd like to expose some subset of your data via a ContentProvider. This is represented by your public contract.
+3. You want callers of your ContentProvider to be able to filter query results using selection and selectionArgs based on public contract, but those values/column names may differ from your database schema. Most of these differences revolve around one of three things:
+  1. Columns in your database that are not exposed in your contract. _Even if you don't declare hidden columns in your contract, callers can guess them, so you need to prevent their usage in projection and selection arguments_.
+  2. Columns in your contract that don't exist in any table. _This could be a value derived as part of a query_.
+  3. Columns in your contract may have different names than the actual columns in your database. _You expect third parties to use these aliased names in projection, selection, and sortOrder arguments, and you don't want to try to parse these to transform back to something that fits your schema_.
 
 ### Defining a Contract
 
-A common practice is to publish a ContentProvider API as a "contract" class, similar to [ContactsContract](https://developer.android.com/reference/android/provider/ContactsContract.html) or [CalendarContract](https://developer.android.com/reference/android/provider/CalendarContract.html). We recommend looking at your contract as if you were a third party, defining the URIs that make the most sense as a consumer of your ContentProvider's data, and then using SquiDB to bridge the gap between your schema and your contract.
+A common practice is to publish a ContentProvider API as a "contract" class, similar to [ContactsContract](https://developer.android.com/reference/android/provider/ContactsContract.html) or [CalendarContract](https://developer.android.com/reference/android/provider/CalendarContract.html). The contract contains two key types of information: URIs that can be queried, and the column names that are valid for any given URI. We recommend you think of a URI as giving a name to a specific "perspective" into your data. This could be a filtered subset of some table, a join across multiple tables, or even just some table as-is. The column names you provide for any given URI should match the conceptual perspective of that URI.
 
 Let's create a hypothetical schema and a hypothetical API, and see how we can build a ContentProvider to support our creation. Here are some tables that model (in a _**very**_ sophisticated way) a university:
 
@@ -53,7 +23,7 @@ TABLE faculty
     _id, name, department, social_security_number
 TABLE courses
     _id, code, start_date, end_date, credits, instructor
-TABLE course_completions
+TABLE course_enrollments
     _id, student_id, course_id, grade
 ```
 
@@ -88,437 +58,178 @@ Here are the types of URIs a consumer might expect to be able to query (sans the
   </tr>
 </table>
 
-We have four tables, but there is no sense exposing the `course_completions` table directly as it mainly serves to map a student's participation in various courses over time, so our API only contains 3 entities with top-level paths. Now let's consider the data (or columns) pertaining to each entity that a consumer might expect us to provide:
+We have four tables, but there is no sense exposing the `course_enrollments` table directly as it mainly serves to map a student's participation in various courses over time, so our API only contains 3 entities with top-level paths. Now let's consider the data (or columns) pertaining to each entity that a consumer might expect us to provide:
 ```
-Students { _id, name, enroll_date, credits_earned, gpa }
-Faculty { _id, name, department }
-Courses { _id, code, start_date, end_date, credits, instructor, in_progress }
+Students (/students) { _id, name, enrollment_date, credits_earned, gpa }
+Faculty (/faculty) { _id, name, department }
+Courses (/courses) { _id, code, start_date, end_date, credits, instructor_id }
+```
+For Students, we're aliasing "enroll_date" as "enrollment_date"--this isn't a particularly necessary thing to do, but will help illustrate how we deal with this discrepancy. Notice also that for Students and Courses there are some additional columns not defined in the schema (`credits_earned`, and `gpa`), but these are data that would be sensible to provide to a consumer. Finally, Faculty does not return some data that should remain private (`social_security_number`).
+
+Some URIs may need to provide columns from multiple tables, or from tables not exposed directly by the contract. For instance, /students/#/courses corresponds to the list of courses a particular student is taking, so a reasonable collection of columns might be
+```
+Courses By Student (/students/#/courses) { _id, code, start_date, end_date, credits, instructor_id, grade }
+```
+...where `_id` comes from the `courses` table and `grade` comes from the `course_enrollments` table. Similarly, if /courses/#/students corresponds to a list of students in a particular course, this might be reasonable
+```
+Students By Course (/courses/#/students) { _id, name, enroll_date, credits_earned, gpa, grade }
+```
+...where `_id` comes from the `students` table, `grade` comes from the `course_enrollments` table, and both `gpa` and `credits_earned` are calculated columns.
+
+We can now build a contract that looks like this: [UniversityContract](https://gist.github.com/jdkoren/29308a5bb10583e27ad3)
+
+### Handling Queries
+
+We have our models and our contract, but we still need to deal with the three problems mentioned before: hidden columns, fabricated columns, and aliased columns. All three of these can be solved with a simple idea we call...
+
+#### The Subquery Pattern
+
+A normal query looks like this:
+```sql
+SELECT [projection] FROM [source] WHERE [selection] ORDER BY [sortOrder]
+```
+Where `source` is the perspective of the data you want to expose. The Subquery Pattern looks like this:
+```sql
+SELECT [projection] FROM (
+    SELECT [modified-columns] FROM [source] ...
+) AS subquery WHERE [selection] ORDER BY [sortOrder]
+```
+Essentially, what was the original source is now itself an inner SELECT, and this inner select can include, exclude, or rename any columns as necessary, as well as derive new columns. (You don't have to use an inner SELECT, it could just as easily be a SQLite table or view that has only the desired columns.) This modified set of columns can now be referenced in the caller's projection, selection, and sortOrder as per the contract.
+
+What we need then is a way to express this inner SELECT as its own model.
+
+#### ViewModels and "Subquery Models"
+
+Let's look at /students, where we need to alias one column and calculate some other columns by joining on course_enrollments. Here's a model spec for this: [ContractStudent spec](https://gist.github.com/jdkoren/05ef6d84573d515fbedd)
+
+This model is based on a view rather than a table. The basics of this are covered in [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views). What's important here are the use of `@Alias` on the ENROLL_DATE property and the presence of the CREDITS_EARNED and GPA properties, which are derived from functions. The resulting View in the generated file will select all of these with their properly aliased names. 
+
+A view is really a pre-defined query, so it is interchangeable with a subquery in the Subquery Pattern. The main difference is that views lead to prettier sql, but subqueries don't need to be maintained in the DB if your schema/desired perspective ever changes. Once we add this view to our database, queries for /students simply look like this:
+```sql
+SELECT [projection] FROM view_students WHERE [selection] ORDER BY [sortOrder]
 ```
 
-Notice that for Students and Courses there are some additional columns not defined in the schema (`credits_earned`, `gpa`, and `in_progress`), but these are data that would be sensible to provide to a consumer. Additionally, Faculty does not return some data that should remain private (`social_security_number`). As mentioned before, we want to treat URIs as "perspectives" of the data; to create suitable perspectives, we need to hide some columns from one entity and fabricate new columns in other entities. The tools described earlier will help us reconcile these disparities.
+For /students/#/courses, we want to join `courses` with `course_completions`. Here's a model spec that accomplishes that: [CoursesByStudent spec](https://gist.github.com/jdkoren/7727d2a572af59316b58)
 
-We can build a contract now that looks like this: [UniversityContract]
-(https://gist.github.com/jdkoren/29308a5bb10583e27ad3)
-
-### Query
-
-#### Using ProjectionMap with ContentProviderQueryBuilder
-
-Let's address the private column (`social_security_number`) in the faculty table. The contract itself already hides the existence of this column, so now we just need to prevent the caller from including the column name in the supplied projection. We must also consider the case where the caller's projection is null or empty, signifying that all columns should be returned. In other words, we never want either of these to occur:
+This is a "Subquery Model"; it's declared the same way as a ViewModel, but because of the `isSubquery = true` in the annotation, it creates a named SubqueryTable called `SUBQUERY` instead of a View in the generated model. You don't need to add this to your database. Queries for /students/#/courses look like this:
 
 ```sql
-SELECT social_security_number FROM faculty ...
-SELECT * FROM faculty ...
+SELECT [projection] FROM (
+    SELECT courses._id AS _id, courses.code AS code, ..., course_enrollments.grade AS grade
+    FROM courses 
+    INNER JOIN course_enrollments ON (courses._id = course_enrollments.course_id)
+) AS subquery WHERE [selection] ORDER BY [sortOrder]
 ```
 
-Using ContentProviderQueryBuilder and providing a ProjectionMap guards against both of these scenarios. First we'll make a ProjectionMap:
+Here you can see the inner SELECT that lends the Subquery Pattern its name. Note that when creating the @ViewQuery for this model, we don't yet know the student's ID, so that's not part of the query. This information is provided by the caller in the URI and will need to be applied at runtime.
+
+#### ContentProviderQueryBuilder
+
+SquiDB provides a class called ContentProviderQueryBuilder to help form queries using the Subquery Pattern described above. If you have a model that exactly matches the API you want to expose (like ContractStudent), it's dead simple to set up:
 
 ```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private static final ProjectionMap FACULTY_PROJECTION_MAP = new ProjectionMap();
-    static {
-        FACULTY_PROJECTION_MAP.put(BaseColumns._ID, FacultyMember.ID);
-        FACULTY_PROJECTION_MAP.put(Faculty.NAME, FacultyMember.NAME);
-        FACULTY_PROJECTION_MAP.put(Faculty.DEPARTMENT, FacultyMember.DEPARTMENT);
-    }
+public Cursor queryStudents(String[] projection, String selection, String[] selectionArgs, String order) {
+    ContentProviderQueryBuilder builder =
+            new ContentProviderQueryBuilder(ContractStudent.class);
+    builder.setStrict(true);
+    Query query = builder.build(projection, selection, selectionArgs, sortOrder);
+    return databaseDao.query(ContractStudent.class, query);
 }
 ```
 
-Here we've used the two-argument `.put(String, Property)` method. Alternatively, if the Property already has the proper alias, you can just add it with `.put(Property)` method, which will map it to its current name.
-
-Now that we have the ProjectionMap, we'll start our implementation of `.query()` and the relevant members that are needed.
-
+Recall that for /students/#/courses we needed to apply a student ID at runtime. Here's what that would look like:
 ```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private DatabaseDao databaseDao;
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        Query query = null;
-        switch (URI_MATCHER.match(uri)) {
-        case FACULTY: // content://authority/faculty
-            query = buildFacultyQuery(projection, selection, selectionArgs, sortOrder);
-            break;
-
-        default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
-        }
-
-        SquidCursor<?> cursor = databaseDao.query(null, query);
-        return cursor;
-    }
-
-    private Query buildFacultyQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
-                .setStrict(true)
-                .setProjectionMap(FACULTY_PROJECTION_MAP)
-                .setDataSource(FacultyMember.TABLE)
-                .setDefaultOrder(FacultyMember.NAME.asc();
-        return builder.build(projection, selection, selectionArgs, sortOrder);
-    }
+public Cursor queryCoursesByStudent(long studentId, String[] projection, String selection, String[] selectionArgs, String order) {
+    ContentProviderQueryBuilder builder =
+            new ContentProviderQueryBuilder(CoursesByStudent.class);
+    builder.setStrict(true);
+    Query query = builder.build(projection, selection, selectionArgs, sortOrder);
+    query.where(CoursesByStudent.STUDENT_ID.eq(studentId));
+    return databaseDao.query(CoursesByStudent.class, query);
 }
 ```
 
-The call to `.build()` will evaluate the caller's projection against the ProjectionMap. Items that are not found in the ProjectionMap will either be omitted or will throw an exception, depending on whether you have enabled strict mode in the ContentProviderQueryBuilder. This ensures no column names other than the ones you allow are ever used in a query. If the caller provides a null or empty projection, a default projection will be created with the Fields in the ProjectionMap, so your query always selects explicit columns and never selects `*`.
+If you need more manual control of the ContentProviderQueryBuilder, you can use the empty constructor and configure it yourself. One good reason for this might be to handle queries on /faculty, where we want to use the Faculty model but not expose a private column. For that we will introduce...
 
-Querying a faculty member by ID is the same with the addition of an extra WHERE criterion:
+#### ProjectionMap
 
-```java
-case FACULTY_ID: // content://authority/faculty/#
-    query = buildFacultyQuery(projection, selection, selectionArgs, sortOrder);
-    query.where(FacultyMember.ID.eq(ContentUris.parseId(uri));
-    break;
-```
-
-#### Using a "Subquery Model"
-
-Now let's address the Courses entity, for which we want to add a column to be returned that indicates whether this is a Course still in progress. One way to accomplish this is by using a "Subquery Model" like the following: [ContractCourse spec](https://gist.github.com/jdkoren/c9eca9a60aee2515164b)
-
-The `IN_PROGRESS` property is the only one that does not reference an existing Property in another model; instead it is a BooleanProperty built from a Function. Let's add the projection map as well as some new cases to the switch in `.query()`:  
+Suppose we don't want to create a new model to match our contract's API for /faculty. If we simply call `new ContentProviderQueryBuilder(FacultyMember.class)`, the private column `social_security_number` is exposed. Instead we can do this:
 
 ```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private static final ProjectionMap COURSES_PROJECTION_MAP = new ProjectionMap();
-    static {
-        COURSES_PROJECTION_MAP.putAll(ContractCourse.PROPERTIES);
-    }
-
-    private DatabaseDao databaseDao;
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        Query query = null;
-        switch (URI_MATCHER.match(uri)) {
-        	...
-    	case COURSES: // content://authority/courses
-    		query = buildCoursesQuery(projection, selection, selectionArgs, sortOrder);
-            break;
-        case COURSES_ID: // content://authority/courses/#
-    		query = buildCoursesQuery(projection, selection, selectionArgs, sortOrder);
-    		query.where(ContractCourse.ID.eq(ContentUris.parseId(uri));
-            break;
-        default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
-        }
-
-        SquidCursor<?> cursor = databaseDao.query(null, query);
-        return cursor;
-    }
-
-    ...
-
-    private Query buildCoursesQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
-                .setStrict(true)
-                .setProjectionMap(COURSES_PROJECTION_MAP)
-                .setDataSource(ContractCourse.SUBQUERY);
-        return builder.build(projection, selection, selectionArgs, sortOrder);
-    }
+public Cursor queryFaculty(String[] projection, String selection, String[] selectionArgs, String order) {
+    ProjectionMap map = new ProjectionMap();
+    map.put(FacultyMember.ID);
+    map.put(FacultyMember.NAME);
+    map.put(FacultyMember.DEPARTMENT);
+    
+    ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
+            .setStrict(true)
+            .setDataSource(FacultyMember.TABLE)
+            .setProjectionMap(map);
+    Query query = builder.build(projection, selection, selectionArgs, sortOrder);
+    return databaseDao.query(FacultyMember.class, query);
 }
 ```
 
-This should look extremely similar to how we handled Faculty URIs. We still use the ProjectionMap, and now we specify `ContractCourse.SUBQUERY` as the table to select from. This is actually not a table, but an inner SELECT aliased to a table name. The statement that is built and executed will look like this:
+ProjectionMap simply maps strings to Fields/Properties. If the Field/Property already has the appropriate name, as is the case with our FacultyMember properties, you can put it directly into the map and it will be mapped to its current name.
 
-```sql
-SELECT contract_courses._id AS _id, contract_courses.code AS code, ...
-FROM (
-    SELECT courses._id, courses.code, ..., CASE WHEN strftime('%s', 'now') * 1000 BETWEEN
-    courses.start_date AND courses.end_date THEN 1 ELSE 0 END AS in_progress 
-    FROM courses
-) AS contract_courses
-[WHERE <selection>]
-[ORDER BY <sortOrder>]
-```
+In previous examples, ContentProviderQueryBuilder built this on our behalf with all the properties of the model class, as well as determined the data source directly from the model class. Here we are manually configuring the builder to provide a more restrictive ProjectionMap. When `.build()` is called, the caller's projection is compared to items in this map, and anything not found in the map is either ignored or causes an exception to be thrown, depending on whether the builder has strict mode enabled. (For information on why strict mode is important, see [Protecting against SQL Injection](https://github.com/yahoo/squidb/wiki/Protecting-against-SQL-Injection).)
 
-The "Subquery Model" allows us to add the column that isn't in the database, thus reconciling the difference between the contract and the schema. You have complete control of the subquery--and thus the data source--that the caller will be selecting from, giving you the opportunity to add columns, hide columns, and alias columns however is necessary to meet your public API. "Subquery Models" are consequently very powerful; arguably, we could have used one for the Faculty entity as well.
-
-#### Using ViewModel
-
-For the Students entity, we want to do more or less that same thing we did with Courses, only this time we will create an actual SQLite view. Some queries will select from the view, while others may perform a join on the view, so this seems like a good choice. Let's start with the query for this view:
-
-```sql
-SELECT students._id AS _id, students.name AS name, students.enroll_date AS enroll_date,
-    SUM(CASE WHEN course_completions.grade IS NOT NULL THEN courses.credits ELSE 0 END) AS
-    credits_earned, AVG(course_completions.grade) AS gpa
-FROM students
-LEFT JOIN course_completions ON (students._id = course_completions.student_id)
-INNER JOIN courses ON courses._id = course_completions.course_id
-GROUP BY students._id;
-```
-
-This query joins three tables: students, courses, and course_completions. Only columns from the students table are kept since the others will be collapsed by the GROUP BY clause on students._id. Additionally, we are selecting two more columns that are computed by functions.
-
-Here's our ModelSpec file: [ContractStudent spec](https://gist.github.com/jdkoren/05ef6d84573d515fbedd)
-
-We also need to add this view to our database, which may require a version upgrade (note the addition of both a ```getViews()``` override and a new case in ```onUpgrade()```:
-
-```java
-public class UniversityDatabase extends AbstractDatabase {
-    public static final int VERSION = 2;
-
-    ...
-
-    @Override
-    protected View[] getViews() {
-        // add this for new installs
-        return new View[] { ContractStudent.VIEW };
-    }
-
-     @Override
-     protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        switch(oldVersion) {
-        case 1:
-            // add this for upgrades from prior versions of the db
-            tryCreateView(ContractStudent.VIEW);
-        }
-        return true;
-    }
-}
-```
-
-With the view created, queries on the Students URIs will behave exactly as the queries on Courses URIs do. We specify `ContractStudent.VIEW` as the data source for the builder and provide a ProjectionMap as before:
-
-```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private static final ProjectionMap STUDENTS_PROJECTION_MAP = new ProjectionMap();
-    static {
-        STUDENTS_PROJECTION_MAP.putAll(ContractStudent.PROPERTIES);
-    }
-
-    @Override
-    public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        Query query = null;
-        switch (URI_MATCHER.match(uri)) {
-        	...
-    	case STUDENTS: // content://authority/students
-    		query = buildStudentsQuery(projection, selection, selectionArgs, sortOrder);
-            break;
-        case STUDENTS_ID: // content://authority/students/#
-    		query = buildStudentsQuery(projection, selection, selectionArgs, sortOrder);
-    		query.where(ContractStudent.ID.eq(ContentUris.parseId(uri));
-            break;
-        default:
-            throw new UnsupportedOperationException("Unsupported uri: " + uri);
-        }
-
-        SquidCursor<?> cursor = databaseDao.query(null, query);
-        return cursor;
-    }
-
-    ...
-
-    private Query buildStudentsQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
-                .setStrict(true)
-                .setProjectionMap(STUDENTS_PROJECTION_MAP)
-                .setDataSource(ContractStudent.VIEW);
-        return builder.build(projection, selection, selectionArgs, sortOrder);
-    }
-}
-```
-
-#### Finishing up query()
-
-The remaining queries can be implemented now using the existing constructs and some simple parsing of path segments of the URIs. One of the more interesting ones is STUDENTS_ID_COURSES, for which we have to make a join subquery to pass to the builder:
-
-```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private Query buildCoursesJoinCourseCompletionsQuery(String[] projection, String selection, String[] selectionArgs, String sortOrder) {
-        SqlTable subquery = Query.select(ContractCourse.PROPERTIES).selectMore(CourseCompletion.GRADE)
-                .from(ContractCourse.SUBQUERY)
-                .innerJoin(CourseCompletion.TABLE, CourseCompletion.COURSE_ID.eq(ContractCourse.ID))
-                .as("subquery");
-        ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
-                .setStrict(true)
-                .setProjectionMap(COURSES_JOIN_COURSE_COMPLETIONS_PROJECTION_MAP)
-                .setDataSource(subquery);
-        return builder.build(projection, selection, selectionArgs, sortOrder);
-    }
-}
-```
-
-A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
-
-### Other CRUD operations
-
-Before implementing these operations, think carefully about what data you want to make writeable by third parties. Consider using permissions in your AndroidManifest.xml to restrict who can invoke these operations. Also consider any relevant data validation or any side-effects of operations, such as updating rows in other tables. In the interest of demonstrating SquiDB's tools, we'll ignore those considerations for now.
+### Other CRUD Operations
 
 #### Inserts
 
-With our current contract, we have two things to keep in mind when performing inserts. First, we have contract columns which may not match column names in our tables. Second, we have contract columns for which there is no actual column in our tables. The latter is interesting because we may have a caller that tries to insert values for these columns, e.g. for the Student URI:
+Using a ViewModel or "Subquery Model" for different URIs also helps you support write operations. ViewModel provides a `mapToModel()` method that you can use to split apart a ViewModel instance into its constituent models, even if the ViewModel has aliased some or all of those columns. Here's an example of inserting a new Student, keeping in mind that the values to insert are mapped to contract column names, i.e. the ones in ContractStudent.
 
 ```java
-ContentValues values = new ContentValues();
-values.put(Students.NAME, "Bob");
-values.put(Students.GPA, 10.0f);
-```
+public Uri insertStudent(ContentValues values) {
+    // The content values are constructed using the Students contract columns as keys
+    ContractStudent contractStudent = new ContractStudent(values);
 
-Clearly a GPA of 10.0 is not feasible, but moreover we shouldn't allow a third party to directly manipulate a student's GPA in the first place. The same is true of a caller trying to insert a value for Courses.IN_PROGRESS from the contract.
-
-Because we use an intermediary ViewModel or "Subquery Model" for these, we can handle both of the concerns outlined above. We simply create an instance of the ViewModel or "Subquery Model" and map it back to the actual model we want to insert.
-
-```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private DatabaseDao databaseDao;
-
-    @Override
-    public Uri insert(Uri uri, ContentValues values) {
-        TableModel model;
-        switch (URI_MATCHER.match(uri)) {
-        case FACULTY: { // content://authority/faculty
-            FacultyMember newFaculty = new FacultyMember();
-            newFaculty.setName(values.getAsString(Faculty.NAME));
-            newFaculty.setDepartment(values.getAsString(Faculty.DEPARTMENT));
-            model = newFaculty;
-            break;
-        }
-        case STUDENTS: { // content://authority/students
-            ContractStudent contractStudent = new ContractStudent(values);
-            model = contractStudent.mapToModel(new Student());
-            break;
-        }
-        case COURSES: { // content://authority/courses
-            ContractCourse contractCourse = new ContractCourse(values);
-            model = contractCourse.mapToModel(new Course());
-            break;
-        }
-        default:
-            throw new UnsupportedOperationException("Unsupported uri: " + uri);
-        }
-
-        if (databaseDao.createNew(model)) {
-            Uri newUri = ContentUris.withAppendedId(uri, model.getId());
-            getContext().getContentResolver().notifyChange(newUri, null);
-            return newUri;
-        }
-
-        return null;
-    }
+    Student student = contractStudent.mapToModel(new Student());
+    validateStudent(student); // Make sure the provided values are sane
+    databaseDao.createNew(student); // insert the new row
+    
+    Uri uri = Students.getContentUri(student.getId()); // student now has an ID
+    return uri;
 }
 ```
 
-In the STUDENTS case, we create a Student to insert by mapping from a ContractStudent built with the caller's ContentValues. If, for example, the ContentValues contained `Students.GPA` as a key, that's fine; the `mapToModel()` call will only transfer properties of the ViewModel (ContractStudent) that originate from the destination model (Student). The instance of Student will not have this value and we can proceed to insert it without fear. The COURSES case is handled the same way.
+Notice the use of `databaseDao.createNew()`; we could use `databaseDao.persist()` instead, but in that case we should clear the ID of the student before attempting the insert (in case the values to insert contained a mapping for _id).
 
-In FACULTY case, where the contract column names match the actual column names, we make a "safe" instance of FacultyMember to insert. If we want to start aliasing columns in the faculty table, it would be a good idea to start using a "Subquery Model" for that and treat inserts the same way as we do the other entities.
+For URIs where inserts need to add data to multiple tables, you can call `mapToModel()` once for each constituent table model and perform the insert.
 
-A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
+#### Updates and Deletes
 
-#### Updates
-
-Updates are similar to inserts in that for some entities we will want to use .mapToModel() to transform the caller's ContentValues into a model we can work with directly. What makes this difficult however is that the caller's selection and selectionArgs are based on the contract column names, not the actual column names. Consider these sample cases:
+As with inserts, ViewModels and "Subquery Models" are useful for update operations. The only wrinkle is that you cannot use the caller's selection directly since it is using contract column names from your ViewModel. To reconcile the rows that would be updated, you will likely construct an IN clause like so:
 
 ```java
-public class UniversityProvider extends ContentProvider {
-    ...
+public int updateStudents(ContentValues values, String selection, String[] selectionArgs) {
+    // The content values are constructed using the Students contract columns as keys
+    ContractStudent contractStudent = new ContractStudent(values);
 
-    private DatabaseDao databaseDao;
-
-    @Override
-    public Uri update(Uri uri, ContentValues values, String selection, String[] selectionArgs) {
-        int numUpdated;
-        switch (URI_MATCHER.match(uri)) {
-        case FACULTY: { // content://authority/faculty
-            FacultyMember template = new FacultyMember();
-            template.setName(values.getAsString(Faculty.NAME));
-            template.setDepartment(values.getAsString(Faculty.DEPARTMENT));
-            numUpdated = databaseDao.update(Criterion.fromRawSelection(selection, selectionArgs), template);
-            break;
-        }
-        case STUDENTS: { // content://authority/students
-            ContractStudent contractStudent = new ContractStudent(values);
-            Student template = contractStudent.mapToModel(new Student());
-            Query query = Query.select(ContractStudent.ID)
-                    .from(ContractStudent.VIEW)
-                    .where(Criterion.fromRawSelection(selection, selectionArgs));
-            numUpdated = databaseDao.update(Student.ID.in(query), template);
-            break;
-        }
-        case STUDENTS_ID: { // content://authority/students/#
-            ContractStudent contractStudent = new ContractStudent(values);
-            Student student = contractStudent.mapToModel(new Student());
-            student.setId(ContentUris.parseId(uri));
-            numUpdated = databaseDao.saveExisting(student) ? 1 : 0;
-            break;
-        }
-        /* Other cases omitted */
-        default:
-            throw new UnsupportedOperationException("Unsupported uri: " + uri);
-        }
-
-        if (numUpdated > 0) {
-            getContext().getContentResolver().notifyChange(uri, null);
-        }
-        return numUpdated;
-    }
+    Student template = contractStudent.mapToModel(new Student());
+    template.setId(TableModel.NO_ID); // don't allow updating _id
+    validateStudent(student); // Make sure the provided values are sane
+    
+    Query query = Query.select(ContractStudent.ID)
+			.from(ContractStudent.VIEW)
+			.where(Criterion.fromRawSelection(selection, selectionArgs));
+    int count = databaseDao.update(Student.ID.in(query), template);
+    return count;
 }
 ```
 
-For FACULTY the contract names match the column names, so it's possible to update directly. Again we're creating a "safe" instance of the FacultyMember, as we did with inserts, to prevent potential mistakes or exploits. For the other entities this isn't necessary because .mapToModel() will only map back valid column names. However, in those cases we have to reconcile which rows should be updated.
+Alternatively, you could run the query separately and iterate over the cursor, performing individual updates. This might be preferable if individual write operations can have side effects that need to be resolved. If the selection is empty, you could skip the query and simply use Criterion.all for the update.
 
-For STUDENTS, because the caller's selection is based on columns of the view, we cannot simply update the table directly. Instead we select the set of IDs from that view to determine the rows that get updated. Alternatively, you could run this query separately and delete rows individually; such an approach would be ideal for situations where individual deletes can have side effects.
+Delete operations also may necessitate these strategies when using a ViewModel or "Subquery Model".
 
-For URIs that match a single row, we've made a conscious decision to base the update on the ID from the URI and call ```databaseDao.saveExisting()```, ignoring the caller's selection because it doesn't seem sensible to have a selection with such a URI. Your provider may have different semantics, and that's fine; you can always combine Criterions if necessary and use ```databaseDao.update()```.
+### Sample Code
 
-A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
+[UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
 
-#### Deletes
-
-Deletes can be handled using similar patterns as the ones used for updates. Here are the same three cases that were demonstrated in updates:
-
-```java
-public class UniversityProvider extends ContentProvider {
-    ...
-
-    private DatabaseDao databaseDao;
-
-    @Override
-    public Uri delete(Uri uri, String selection, String[] selectionArgs) {
-        int numDeleted;
-        switch (URI_MATCHER.match(uri)) {
-        case FACULTY: { // content://authority/faculty
-            numDeleted = databaseDao.deleteWhere(FacultyMember.class, Criterion.fromRawSelection(selection, selectionArgs));
-        }
-        case STUDENTS: { // content://authority/students
-            Query query = Query.select(ContractStudent.ID)
-                    .from(ContractStudent.VIEW)
-                    .where(Criterion.fromRawSelection(selection, selectionArgs));
-            numDeleted = databaseDao.deleteWhere(Student.class, Student.ID.in(query));
-            break;
-        }
-        case STUDENTS_ID: { // content://authority/students/#
-            long id = ContentUris.parseId(uri);
-            numDeleted = databaseDao.delete(Student.class, id) ? 1 : 0;
-            break;
-        }
-        ...
-        default:
-            throw new UnsupportedOperationException("Unknown uri: " + uri);
-        }
-
-        if (numDeleted > 0) {
-            getContext().getContentResolver().notifyChange(uri, null);
-        }
-        return numDeleted;
-    }
-}
-```
-
-A more complete implementation of the provider can be seen here: [UniversityProvider.java](https://gist.github.com/jdkoren/32bc35c03df34d809145)
-
-### Other considerations
+### Other Considerations
 
 For demonstrative purposes, the UniversityProvider sample code implements all operations for as many URIs as possible. In reality, you may not want to support all operations for all the entities. In particular, you may not want to allow deletes at all, or you may want to support them by way of "soft" deletes, where a row is marked as deleted somehow but is not actually removed.
 
-One area that hasn't been discussed is how to modify the ```course_completions``` table. We've already decided that this table should not be visible to the outside world, so the public contract should never contain information about it, but we may still want to perform read or write operations on that table through the ContentProvider. In that case, we should use permissions to protect URIs that map to that table. Additionally, there are numerous other operations that would alter this table's data as a side effect, such as updating or removing a course. For now we will leave those implementations as an exercise to the reader.
+One area that hasn't been discussed is how to modify the `course_completions` table. We've already decided that this table should not be visible to the outside world, so the public contract should never contain information about it, but we may still want to perform read or write operations on that table through the ContentProvider. In that case, we should use permissions to protect URIs that map to that table. Additionally, there are numerous other operations that would alter this table's data as a side effect, such as updating or removing a course. For now we will leave those implementations as an exercise to the reader.
