@@ -7,7 +7,7 @@ AbstractDatabase includes a wide variety of built in methods to help you impleme
 * tryExecStatement()
 * tryExecSql()
 
-Most of these methods operate on SquiDB objects. For example, tryCreateTable() and tryDropTable() table operate on the Table objects declared in model classes, while tryAddColumn() operates on Property objects.
+Most of these methods operate on SquiDB objects. For example, tryCreateTable() and tryDropTable() operate on the Table objects declared in model classes, while tryAddColumn() operates on Property objects.
 
 Of particular note is tryExecStatement(). This takes as an argument one of the [SQLite grammar objects](https://github.com/yahoo/squidb/wiki/Other-SQLite-grammar-objects) for when you need to do a data migration that isn't just changing the database schema but instead changes the actual data stored.
 
