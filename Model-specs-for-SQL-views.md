@@ -38,7 +38,7 @@ If you don't really care what the aliased column names are, you don't need to do
 On the other hand, you might have strong feelings about what the aliases should be, such as if you're implementing a ContentProvider and need to meet a specific contract. In that case, you can manually specify what alias you'd like to use for a given column using the @Alias annotation:
 
 ```java
-@ModelSpec(className="PersonNameAndImage", tableName="names_and_images", isView=true)
+@ViewModelSpec(className="PersonNameAndImage", viewName="names_and_images")
 public class PersonNameAndImageSpec {
 
     @Alias("person_id")
