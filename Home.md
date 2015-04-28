@@ -9,9 +9,9 @@ SquiDB is a SQLite database framework for Android. It is a fully-featured DAO la
 * Built-in tools to help you easily implement secure ContentProviders
 
 ## Getting started
+* [How to set up the SquiDB code generator](https://github.com/yahoo/squidb/wiki/How-to-set-up-the-SquiDB-code-generator)
 * [Define table schemas](https://github.com/yahoo/squidb/wiki/Defining-table-schemas)
 * [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
-* [How to set up the SquiDB code generator](https://github.com/yahoo/squidb/wiki/How-to-set-up-the-SquiDB-code-generator)
 * [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)
 * [The SquiDB query language](https://github.com/yahoo/squidb/wiki/The-SquiDB-query-language)
 * [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
