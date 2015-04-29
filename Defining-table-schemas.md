@@ -28,4 +28,4 @@ See also:
 * [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)
 * [Advanced model spec options](https://github.com/yahoo/squidb/wiki/Advanced-model-spec-options)
 * [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views)
-* [How to set up the SquiDB code generator](https://github.com/yahoo/squidb/wiki/How-to-set-up-the-SquiDB-code-generator)
+* [How to set up SquiDB in Android Studio](https://github.com/yahoo/squidb/wiki/How-to-set-up-SquiDB-in-Android-Studio)
