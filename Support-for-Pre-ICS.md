@@ -31,3 +31,6 @@ AndroidManifest.xml:
 For Eclipse projects, you can right-click the squidb project and select _Android Tools > Add Support Library..._ from the menu. Alternatively, you can copy the support library jar to the `/libs` directory.
 
 You will likely want to follow the steps in [Porting SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Support-for-Pre-ICS#porting-squidcursorloader), but now you can do so inside the squidb project itself.
+
+## Caveats
+* The ability to enable write ahead logging or use beginTransactionNonExclusive() are not supported below api 14 (they were added in 11).
