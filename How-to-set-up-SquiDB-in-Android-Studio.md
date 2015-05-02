@@ -5,11 +5,11 @@ At the moment, you will need to clone the squidb repository in order to use it w
 
 ```
 include ':squidb'
-project(':squidb').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb)
+project(':squidb').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb')
 include ':squidb-annotations'
-project(':squidb-annotations').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb-annotations)
+project(':squidb-annotations').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb-annotations')
 include ':squidb-processor'
-project(':squidb-processor').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb-processor)
+project(':squidb-processor').projectDir = new File(settingsDir, '../path_to_cloned_root/squidb-processor')
 ```
 
 #### Enabling the Annotation Processing Tool
