@@ -8,10 +8,7 @@ String getName(); // The name to use for the database file.
 int getVersion(); // The current database version.
                   // If this value is incremented between database opens, a migration will be triggered
 
-Table[] getTables(); // All the tables that should be created when initializing a new database
-
-void onTablesCreated(SQLiteDatabase db); // Called after the tables are created in a new database
-                                         // May be empty, but a useful hook for things like creating indexes
+Table[] getTables(); // Return the tables that should be created when initializing a new database
 
 void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion); // Handle database upgrades
 ```
@@ -24,9 +21,12 @@ Most of the time, you will not use your database class for reading and writing t
 
 There are several optional methods you can override as well. Here are some common ones:
 ```java
-View[] getViews(); // Like getTables(), but for SQL views
+View[] getViews(); // Like getTables(), but for SQL views. Return the Views that should be created.
 
-Index[] getIndexes(); // Return any indexes you want created when the DB is opened
+Index[] getIndexes(); // Return any Indexes that should be created when initializing a new database.
+
+void onTablesCreated(SQLiteDatabase db); // Called after tables (and other database members)
+                                         // have been created when initializing a new database
 
 void onError(String message, Throwable error); // The default implementation logs errors
 ```
