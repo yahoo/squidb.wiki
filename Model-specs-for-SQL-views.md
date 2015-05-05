@@ -99,7 +99,7 @@ A view in SQLite is essentially a named query that can be used in other statemen
 --example 1
 CREATE VIEW sample_view AS 
   SELECT a.col1, b.col2, c.col3 
-  FROM a JOIN b ON a._id = b.a_id JOIN c ON b._id = c.b_id
+  FROM a JOIN b ON (a._id = b.a_id) JOIN c ON (b._id = c.b_id)
   GROUP BY a.col4
   ORDER BY b.col1 ASC;
 
@@ -108,7 +108,7 @@ SELECT sample_view.col1, sample_view.col3 FROM sample_view WHERE col1 > 1000;
 --example 2
 SELECT subquery.col1, subquery.col3 FROM (
   SELECT a.col1, b.col2, c.col3 
-  FROM a JOIN b ON a._id = b.a_id JOIN c ON b._id = c.b_id
+  FROM a JOIN b ON (a._id = b.a_id) JOIN c ON (b._id = c.b_id)
   GROUP BY a.col4
   ORDER BY b.col1 ASC
 ) AS subquery
