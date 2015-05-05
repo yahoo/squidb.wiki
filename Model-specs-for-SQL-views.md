@@ -90,6 +90,44 @@ String url = profileImage.getUrl(); // Returns "http://some.url"
 
 This can be a very powerful tool--you can split a view model into its source table models and persist the table models, or map to a source model to examine only part of a view model using the source's getter methods.
 
+#### Views vs Subqueries
+
+A view in SQLite is essentially a named query that can be used in other statements, much like a named constant (e.g. `Math.PI`) could be used wherever that value is needed. If you don't need that convenience, you could instead substitute the query itself wherever you would use the view name.
+
+```sql
+--these produce the same results
+--example 1
+CREATE VIEW sample_view AS 
+  SELECT a.col1, b.col2, c.col3 
+  FROM a JOIN b ON a._id = b.a_id JOIN c ON b._id = c.b_id
+  GROUP BY a.col4
+  ORDER BY b.col1 ASC;
+
+SELECT sample_view.col1, sample_view.col3 FROM sample_view WHERE col1 > 1000;
+
+--example 2
+SELECT subquery.col1, subquery.col3 FROM (
+  SELECT a.col1, b.col2, c.col3 
+  FROM a JOIN b ON a._id = b.a_id JOIN c ON b._id = c.b_id
+  GROUP BY a.col4
+  ORDER BY b.col1 ASC
+) AS subquery
+WHERE col1 > 1000;
+```
+
+With @ViewModelSpec, you can specify that the generated model have a SubqueryTable (named `SUBQUERY`) instead of a View by specifying `isSubquery = true` in the @ViewModelSpec annotation. In that case you would not have to add anything to your database, but otherwise you still get all the benefits of a ViewModel. When writing your queries, you would use `SUBQUERY` the same way you would have used `VIEW`:
+
+```java
+// if the model has a View, i.e. isSubquery = false
+Query.select(Model.COL_1, Model.COL_3)
+	.from(Model.VIEW)
+	.where(Model.COL_1.gt(1000));
+
+// if the model has a SubqueryTable, i.e. isSubquery = true
+Query.select(Model.COL_1, Model.COL_3)
+	.from(Model.SUBQUERY) // <-- the only difference
+	.where(Model.COL_1.gt(1000));
+```
 ***
 
 See also:
