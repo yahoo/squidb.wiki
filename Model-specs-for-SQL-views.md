@@ -26,7 +26,7 @@ public class PersonNameAndImageSpec {
 
 The generated ViewModel will have versions of all the properties declared, only now associated with the view rather than their original tables.
 
-There is also a constant Query object annotated with @ViewQuery. This lets the code generator know that this is the query you want to use to define the view. Note that the Query object uses Query.select() with no args--that's important! The code generator is responsible for making sure only the fields you marked with @ViewProperty will be selected.
+There is also a constant Query object annotated with @ViewQuery. This lets the code generator know that this is the query you want to use to define the view. Note that the Query object uses Query.select() with no args--that's important! The code generator is responsible for making sure the properties will be selected.
 
 ### Aliasing
 An issue that can come up sometimes when defining views is name clashes. What if for example your view is based on a query that selects an _id column from two different tables, like the above spec does? The code generator has tools that can help you out with this problem.
