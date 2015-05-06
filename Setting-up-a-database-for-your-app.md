@@ -32,6 +32,16 @@ void onError(String message, Throwable error); // The default implementation log
 ```
 
 For a complete list of protected methods your AbstractDatabase subclass can override, see the [AbstractDatabase](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/AbstractDatabase.java) javadocs.
+
+### Use your database instance to construct a DatabaseDao
+DatabaseDao is the preferred object for all database reads and writes, and is constructed as a wrapper to an AbstractDatabase subclass:
+
+```java
+DatabaseDao dao = new DatabaseDao(new MyDatabase(context));
+```
+
+It is *highly* recommended that you create your AbstractDatabase subclass and its corresponding DatabaseDao as singletons--this will save you a ton of hassle trying to debug concurrent DB access. Just make them singletons and you won't have to worry about it.
+
 ***
 See also:
 * [Defining table schemas](https://github.com/yahoo/squidb/wiki/Defining-table-schemas)
