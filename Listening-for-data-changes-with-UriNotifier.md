@@ -46,4 +46,4 @@ SquidCursorLoader<Student> loader = new SquidCursorLoader(context, dao, Student.
 loader.setNotificationUri(Student.CONTENT_URI);
 ```
 
-Of course, you can also manually call [ContentResolver.registerContentObserver](http://developer.android.com/reference/android/content/ContentResolver.html#registerContentObserver(android.net.Uri,%20boolean,%20android.database.ContentObserver) to register your own ContentObservers on Uris as well.
+Of course, you can also manually call [ContentResolver.registerContentObserver](http://developer.android.com/reference/android/content/ContentResolver.html#registerContentObserver(android.net.Uri,%20boolean,%20android.database.ContentObserver)) to register your own ContentObservers on Uris as well.
