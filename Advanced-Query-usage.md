@@ -74,5 +74,5 @@ Query fromSubquery = Query.select(qualifiedId, qualifiedName).from(subqueryTable
 
 ***
 See also:
-* [The SquiDB query language](https://github.com/yahoo/squidb/wiki/The-SquiDB-query-language)
+* [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
 * [Other SQLite grammar objects](https://github.com/yahoo/squidb/wiki/Other-SQLite-grammar-objects)

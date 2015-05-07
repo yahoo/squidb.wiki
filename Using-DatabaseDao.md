@@ -24,7 +24,7 @@ Note that .persist() will only insert a new row if the model you are persisting 
 ## Read
 To read data from the database, you will either use the .query() method or one of various "fetch" methods.
 ### Query
-DatabaseDao.query() is probably the most common method of reading data from the database. It takes as arguments a model class and a [SquiDB query object](https://github.com/yahoo/squidb/wiki/The-SquiDB-query-language), and returns a [SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor).
+DatabaseDao.query() is probably the most common method of reading data from the database. It takes as arguments a model class and a [SquiDB query object](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder), and returns a [SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor).
 
 The model class argument is optional, but highly recommended. Its purpose is twofold:
 
@@ -162,7 +162,7 @@ dao.notifyChange(Person.CONTENT_URI); // Anyone listening to the Uri will get no
 See also:
 * [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
 * [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)
-* [The SquiDB query language](https://github.com/yahoo/squidb/wiki/The-SquiDB-query-language)
+* [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
 * [Other SQLite grammar objects](https://github.com/yahoo/squidb/wiki/Other-SQLite-grammar-objects)
 * [Using SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor)
 * [Using SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Using-SquidCursorLoader)

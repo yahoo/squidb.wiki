@@ -1,5 +1,6 @@
 # Query
-SquiDB includes a powerful language model, implemented as a set of classes you can use to construct SQLite statements in an object-oriented way with a SQL-like syntax. The object you will probably encounter is most frequently is Query, which lets you construct SELECT statements using a builder-like pattern.
+SquiDB includes a set of classes you can use to construct SQL statements in an object-oriented way with a SQL-like syntax. These
+"language" objects use a builder-like pattern and are meant to be a 1:1 correspondence with the SQL they are compiled into, making them easy to read and understand. The object you will probably encounter is most frequently is Query, which lets you construct SELECT statements.
 
 ### Things you can select
 To start building a Query object, use either the .select() or .selectDistinct() static methods. These methods take a variable number of Field objects, so naturally you can select anything that is or extends from Field (see [Fields, Properties, and Functions](https://github.com/yahoo/squidb/wiki/Fields,-Properties,-and-Functions)). Most commonly this will be some list of model properties (see [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)). To select all properties of a given model, you can use the PROPERTIES array that every model class has. To make a query of the form "select *" you can simply call either method with no arguments.
@@ -97,6 +98,11 @@ String[] sqlArgs = {"Sam", Integer.toString(18)};
 * The above code is also prone to errors when updating sql adds, removes, or changes the contents of sqlArgs. You must always count the number of '?'s to find the appropriate argument in the array. For large and complex queries, this can be difficult.
 * It prevents several classes of typos. You won't ever mistype a keyword or forget a space character somewhere.
 * You can't refer to a column you've removed from your schema. It would be a compile-time error.
+* Building a SELECT statement with Property objects adds type information that raw SQL can't provide.
+
+***
+
+The golden rule of SquiDB's Query is "It's just SQL." We don't try to optimize anything under the hood or generate any SQL that doesn't directly correspond to how you created the Query object. What you see is what you get.
 
 ***
 
