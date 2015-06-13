@@ -55,7 +55,7 @@ public class PersonAdapter extends SquidCursorAdapter<Person> {
     private Person extraTemplate = new Person();
     ...
 
-    public View getView(int position, View convertView, ViewGroup
+    public View getView(int position, View convertView, ViewGroup parent) {
         Person person1 = getItem(position);
         getCursor().moveToPosition(position + 1);
         extraTemplate.readPropertiesFromCursor(getCursor());
