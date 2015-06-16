@@ -18,7 +18,7 @@ buildscript {
 }
 
 repositories {
-    maven { url "https://dl.bintray.com/yahoo/maven" }
+    jcenter()
 }
 
 apply plugin: 'com.neenbedankt.android-apt'
@@ -31,6 +31,8 @@ dependencies {
 ```
 
 As you can see, you will need the squidb and squidb-annotations project as compiled dependency, but you only need to depend on the squidb-processor project with the apt plugin. This will prevent the processor from being included in your final apk, since it is only needed/relevant at compile time.
+
+The SquiDB artifacts are available via jCenter, so you will need to make sure you have `jcenter()` in your `repositories` block.
 
 #### Using code generator plugins
 Most users will not need to use code generator plugins. However, for those who do, setting them up in your build process is pretty easy. Like SquiDB, plugins will probably consist of three projects--a core module, a set of annotations, and the compile-time code generator. You can apply code generator plugins using the same principle in your gradle file as you did for the SquiDB project itself:
