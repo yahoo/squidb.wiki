@@ -22,6 +22,24 @@ The supported types you can use to declare columns are:
 * String
 * byte\[\] (for blobs)
 
+### Custom primary key definitions
+By default, SquiDB will generate a LongProperty defining the primary key column for the table named "_id". If you are using SquiDB with a legacy database that has a different name for the primary key column or if you just want to give your id column a different name, you can use the `@PrimaryKey` annotation:
+
+```java
+@TableModelSpec(className="Person", tableName="people")
+public class PersonSpec {
+
+    @PrimaryKey
+    long myId;
+
+    ....
+}
+```
+
+The above example would have a column "myId" as the integer primary key, with a LongProperty `MY_ID` in the generated model class. By default, primary keys will use the `AUTOINCREMENT` behavior, but this can be disabled with a parameter in the `@PrimaryKey` annotation.
+
+At this time, SquiDB only supports tables with a single `INTEGER PRIMARY KEY` column. This may change in a future release.
+
 ***
 
 See also:
