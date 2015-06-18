@@ -40,6 +40,18 @@ The above example would have a column "myId" as the integer primary key, with a 
 
 At this time, SquiDB only supports tables with a single `INTEGER PRIMARY KEY` column. This may change in a future release.
 
+### SquiDB is not an ORM
+In SquiDB, all model entities/table schemas are defined separately, not relationally. In other words, you can't define a model where one property is a list of other models:
+```
+class PersonSpec {
+    String name;
+    // This is not allowed
+    List<Book> books;
+}
+```
+
+This is by design. We've found that ORMs that attempt to manage relationships by hiding the underlying SQL for you tend to be difficult to reason about or have unpredictable performance characteristics. Because of this, SquiDB focuses on making it easy to work with SQL, rather than trying to hide SQL from you. This also leaves you free to implement any relationship management strategy you want, rather than forcing one on you. You could manage relationships through utility classes and helper functions, foreign key constraints, [ModelMethods](https://github.com/yahoo/squidb/wiki/Advanced-model-spec-options#modelmethod) with [transitory values](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/AbstractModel.java) for caching, or some other strategy--perhaps even a combination of these ideas. The choice is yours!
+
 ***
 
 See also:
