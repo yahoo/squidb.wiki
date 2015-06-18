@@ -42,8 +42,9 @@ At this time, SquiDB only supports tables with a single `INTEGER PRIMARY KEY` co
 
 ### SquiDB is not an ORM
 In SquiDB, all model entities/table schemas are defined separately, not relationally. In other words, you can't define a model where one property is a list of other models:
-```
-class PersonSpec {
+```java
+@TableModelSpec(className="Person", tableName="people")
+public class PersonSpec {
     String name;
     // This is not allowed
     List<Book> books;
