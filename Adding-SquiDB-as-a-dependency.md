@@ -47,7 +47,14 @@ dependencies {
     compile project(':squidb-jackson-annotations') // Jackson plugin annotations
     apt project(':squidb-jackson-compiler') // Jackson plugin compile-time code generator
 }
+
+apt {
+    arguments {
+        squidbPlugins "com.yahoo.squidb.jackson.JacksonPropertyGeneratorFactory"
+    }
+}
 ```
+Note how we also pass an argument to the `apt` process to declare any `PluggablePropertyGeneratorFactory` classes that should be included during annotation processing.
 
 #### Building from source
 If you choose to clone the squidb repository and build from source, most of the above steps remain the same. The first change is to add the required projects to your Android Studio workspace by declaring them in your `settings.gradle` file:
@@ -66,6 +73,12 @@ dependencies {
     compile project(':squidb')
     compile project(':squidb-annotations')
     apt project(':squidb-processor')
+}
+
+apt {
+    arguments {
+        squidbPlugins "com.yahoo.squidb.jackson.JacksonPropertyGeneratorFactory"
+    }
 }
 ```
 
