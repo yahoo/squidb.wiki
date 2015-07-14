@@ -25,7 +25,7 @@ build.gradle
 AndroidManifest.xml:
 ```diff
 -<uses-sdk android:minSdkVersion="14" />
-+<uses-sdk android:minSdkVersion="8" />
++<uses-sdk android:minSdkVersion="8" /><!-- or whatever your minSdk is -->
 ```
 
 For Eclipse projects, you can right-click the squidb project and select _Android Tools > Add Support Library..._ from the menu. Alternatively, you can copy the support library jar to the `/libs` directory.
@@ -33,4 +33,4 @@ For Eclipse projects, you can right-click the squidb project and select _Android
 You will likely want to follow the steps in [Porting SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Support-for-Pre-ICS#porting-squidcursorloader), but now you can do so inside the squidb project itself.
 
 ## Caveats
-* The ability to enable write ahead logging or use beginTransactionNonExclusive() are not supported below api 14 (they were added in 11).
+* Not all functions are available below API 14. For example, the ability to enable write-ahead logging or use beginTransactionNonExclusive() were added in API 11.
