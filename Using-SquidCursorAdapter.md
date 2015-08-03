@@ -10,7 +10,7 @@ public class PeopleAdapter extends SquidCursorAdapter<Person> {
 }
 ```
 
-Optionally, you can pass a Property<Long> to the adapter constructor to specify a column that should be used to satisfy CursorAdapter's getItemId() contract. By default, the TableModel.ID property (the _id column) will be used for TableModels, but if your cursor is on ViewModels or does not have an _id column, you are strongly recommended to specify a column to use for the id:
+Optionally, you can pass a Property<Long> to the adapter constructor to specify a column that should be used to satisfy CursorAdapter's getItemId() contract. By default, the TableModel.ID property (the _id column) will be used for TableModels, but if your cursor is on ViewModels or does not have a column named _id, you are strongly recommended to specify a column to use for the id:
 
 ```java
 public class PeopleViewAdapter extends SquidCursorAdapter<ViewPerson> {
@@ -20,6 +20,8 @@ public class PeopleViewAdapter extends SquidCursorAdapter<ViewPerson> {
     ...
 }
 ```
+
+If no id column is present in the cursor backing the adapter, it will throw an exception when calling getItemId(). For this reason you should make sure your cursor has an id column, or if there is no way to provide one, override getItemId() and hasStableIds() to calculate row ids differently.
 
 ### A warning about getItem()
 The model object you pass to the adapter will be reused by the adapter for calls to getItem() (see [Maximizing SquiDB performance](https://github.com/yahoo/squidb/wiki/Maximizing-SquiDB-performance) for an example of reusing model objects). A reusable object is significantly better for performance, but it comes with some caveats. For example, you can't call getItem() on two different positions in the same scope:
