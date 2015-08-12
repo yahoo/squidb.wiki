@@ -39,9 +39,9 @@ Most users will not need to use code generator plugins. However, for those who d
 
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb:1.0.1' // SquiDB main project
-    compile 'com.yahoo.squidb:squidb-annotations:1.0.1' // SquiDB annotations project
-    apt 'com.yahoo.squidb:squidb-processor:1.0.1' // SquiDB code generator
+    compile 'com.yahoo.squidb:squidb:1.1.0' // SquiDB main project
+    compile 'com.yahoo.squidb:squidb-annotations:1.1.0' // SquiDB annotations project
+    apt 'com.yahoo.squidb:squidb-processor:1.1.0' // SquiDB code generator
 
     compile project(':squidb-jackson-plugin') // Jackson plugin code module
     compile project(':squidb-jackson-annotations') // Jackson plugin annotations
