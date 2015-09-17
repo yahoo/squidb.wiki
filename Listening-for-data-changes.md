@@ -69,4 +69,5 @@ database.registerUriNotifier(studentNotifier);
 
 See also:
 [DataChangedNotifier javadocs](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/DataChangedNotifier.java)
+[Observing with RxJava](https://github.com/yahoo/squidb/wiki/Observing-with-RxJava)
 [Using SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Using-SquidCursorLoader/)
