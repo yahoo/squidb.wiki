@@ -1,4 +1,4 @@
-SquiDB includes several classes for building statements other than queries. You can apply these statements to your database by using either AbstractDatabase.tryExecStatement() or the appropriately named methods in SquidDatabase: insert(), update(), and delete().
+SquiDB includes several classes for building statements other than queries. You can apply these statements to your database by using either SquidDatabase.tryExecStatement() or the appropriately named methods in SquidDatabase: insert(), update(), and delete().
 
 ## Inserts
 Insert statements allow you to add new rows to a table with specific columns initialized to either some desired values, the values returned by a Query, or the column's default values. Inserts are typically useful for building or upgrading your database schema. The below example shows two different uses of Insert: the code in onTablesCreated() inserts some predetermined values to a table, while the code in onUpgrade() inserts data into a new table based on a Query.
@@ -48,7 +48,7 @@ If you truly want this behavior, you can pass Model.PROPERTIES to the .columns()
 #### Using Model.PROPERTIES
 You may be inclined to use Model.PROPERTIES when specifying the column list of an Insert or the select list of a Query used in an Insert. The problem with doing so is that Model.PROPERTIES changes if you ever make changes to the spec file of your model. This means a user whose database is several versions behind can have different columns in their existing table than you expect. Consider the following example:
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 
@@ -83,7 +83,7 @@ The problem is that for a user with database version 1, the departments table on
 ## Updates & Deletes
 Update statements allow you to update existing rows with new values for specified columns. Delete statements allow you to delete rows from a table. Both are typically useful when upgrading your database schema and are very straightforward to use. The following code implements a database upgrade in which the Accounting department is deleted and all employees in that department are moved to the Finance department, which will henceforth be known as "Finance & Accounting".
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 
@@ -114,7 +114,7 @@ You can supply Criterions to build a WHEN clause that restricts which affected r
 
 The following code sets up a trigger to fire whenever a user's score crosses a threshold value and inserts some data to an achievements table.
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 

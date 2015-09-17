@@ -29,7 +29,7 @@ void onTablesCreated(SQLiteDatabaseWrapper db); // Called after tables (and othe
 void onError(String message, Throwable error); // The default implementation logs errors
 ```
 
-For a complete list of protected methods your AbstractDatabase subclass can override, see the [SquidDatabase](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/SquidDatabase.java) javadocs.
+For a complete list of protected methods your SquidDatabase subclass can override, see the [SquidDatabase](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/SquidDatabase.java) javadocs.
 
 It is *highly* recommended that you create your SquidDatabase subclass instances as singletons, one per database. This will save you a ton of hassle trying to debug concurrent DB access. Just make them singletons and you won't have to worry about it.
 

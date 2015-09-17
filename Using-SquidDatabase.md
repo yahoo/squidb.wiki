@@ -1,5 +1,5 @@
 # SquidDatabase
-SquidDatabase is your one-stop shop for all the read/write operations you'll do on your database (almost). You [define a subclass of SquidDatabase](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app) for each different database in your app. It supports all the basic CRUD operations as well as several other useful utilities.
+SquidDatabase is your one-stop shop for all the read/write operations you'll do on your database. You [define a subclass of SquidDatabase](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app) for each kind of database in your app, with one instance per distinct database. It supports all the basic CRUD operations as well as several other useful utilities.
 
 ## Create
 Many of the insert operations on the database operate on instances of a [TableModel subclass](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes). Whatever properties are set on the instance of the table model will be used to insert a new row into the database. Typically, you will want to use the .persist() method to insert a new row:

@@ -11,16 +11,16 @@ Most of these methods operate on SquiDB objects. For example, tryCreateTable() a
 
 Of particular note is tryExecStatement(). This takes as an argument one of the [SQLite grammar objects](https://github.com/yahoo/squidb/wiki/Other-SQLite-grammar-objects) for when you need to do a data migration that isn't just changing the database schema but instead changes the actual data stored.
 
-Generally, you will use these utilities in the migration method you define in your subclass of AbstractDatabase.
+Generally, you will use these utilities in the migration method you define in your subclass of SquidDatabase.
 
 ### Overriding the upgrade methods
-The [subclass of AbstractDatabase](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app) you set up for your app is responsible for managing database upgrades. The two relevant methods are getVersion() and onUpgrade().
+The [subclass of SquidDatabase](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app) you set up for your app is responsible for managing database upgrades. The two relevant methods are getVersion() and onUpgrade().
 
 When you release a new version of your app and want to change the database schema, you should increment the value returned by getVersion(). You'll probably want to implement the database upgrades using a fall-through switch statement.
 
 Version 1:
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 
@@ -39,7 +39,7 @@ public class MyDatabase extends AbstractDatabase {
 
 Version 2:
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 
@@ -62,7 +62,7 @@ public class MyDatabase extends AbstractDatabase {
 
 Version 3:
 ```java
-public class MyDatabase extends AbstractDatabase {
+public class MyDatabase extends SquidDatabase {
 
     /* ... other methods ... */
 

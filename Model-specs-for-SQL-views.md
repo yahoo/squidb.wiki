@@ -29,7 +29,7 @@ The generated ViewModel will have versions of all the properties declared, only 
 There is also a constant Query object annotated with @ViewQuery. This lets the code generator know that this is the query you want to use to define the view. Note that the Query object uses Query.select() with no args--that's important! The code generator is responsible for making sure the properties will be selected.
 
 ### Aliasing
-An issue that can come up sometimes when defining views is name clashes. What if for example your view is based on a query that selects an _id column from two different tables, like the above spec does? The code generator has tools that can help you out with this problem.
+An issue that can come up sometimes when defining views is name clashes. What if for example your view is based on a query that selects an \_id column from two different tables, like the above spec does? The code generator has tools that can help you out with this problem.
 
 #### Automatic aliasing
 If you don't really care what the aliased column names are, you don't need to do anything else. The code generator will automatically detect naming collisions in the view properties you listed and alias them before adding them to the @ViewQuery Query object. You won't need to worry about what the names are under the hood, since you'll just be referring to them using the names you gave them in your view's model spec anyway, e.g. PersonNameAndImage.PERSON_ID.
@@ -55,7 +55,7 @@ This will let the code generator know that you'd like to use the given aliases f
 ### Working with ViewModels
 
 #### Creating the view in your database
-Each generated ViewModel will have a View object constant named VIEW (assuming you specified a @ViewQuery). You can make sure this view exists in your database by overriding getViews() in your subclass of AbstractDatabase (see [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)).
+Each generated ViewModel will have a View object constant named VIEW (assuming you specified a @ViewQuery). You can make sure this view exists in your database by overriding getViews() in your subclass of SquidDatabase (see [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)).
 
 #### Querying the view
 You can construct a query against a view in exactly the same way you do for a table model:
@@ -97,8 +97,8 @@ A view in SQLite is essentially a named query that can be used in other statemen
 ```sql
 --these produce the same results
 --example 1
-CREATE VIEW sample_view AS 
-  SELECT a.col1, b.col2, c.col3 
+CREATE VIEW sample_view AS
+  SELECT a.col1, b.col2, c.col3
   FROM a JOIN b ON (a._id = b.a_id) JOIN c ON (b._id = c.b_id)
   GROUP BY a.col4
   ORDER BY b.col1 ASC;
@@ -107,7 +107,7 @@ SELECT sample_view.col1, sample_view.col3 FROM sample_view WHERE col1 > 1000;
 
 --example 2
 SELECT subquery.col1, subquery.col3 FROM (
-  SELECT a.col1, b.col2, c.col3 
+  SELECT a.col1, b.col2, c.col3
   FROM a JOIN b ON (a._id = b.a_id) JOIN c ON (b._id = c.b_id)
   GROUP BY a.col4
   ORDER BY b.col1 ASC
