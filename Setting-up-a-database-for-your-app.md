@@ -13,9 +13,7 @@ Table[] getTables(); // Return the tables that should be created when initializi
 void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion); // Handle database upgrades
 ```
 
-We recommend that unless you have multiple database files in your app that you implement your AbstractDatabase subclass as a singleton.
-
-Most of the time, you will not use your database class for reading and writing to the database. Instead, construct an instance of DatabaseDao, passing an instance of your database class in the DatabaseDao constructor, and use DatabaseDao for reading and writing data.
+We recommend that you implement your SquidDatabase subclass as a singleton. In other words, one instance for each distinct database in your app.
 
 ### Optional setup
 
@@ -39,4 +37,4 @@ It is *highly* recommended that you create your SquidDatabase subclass instances
 See also:
 * [Defining table schemas](https://github.com/yahoo/squidb/wiki/Defining-table-schemas)
 * [Implementing database upgrades](https://github.com/yahoo/squidb/wiki/Implementing-database-upgrades)
-* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)

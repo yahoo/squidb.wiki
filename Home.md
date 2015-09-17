@@ -14,4 +14,4 @@ SquiDB is a SQLite database library for Android. It is a fully-featured DAO laye
 * [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
 * [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)
 * [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
-* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)

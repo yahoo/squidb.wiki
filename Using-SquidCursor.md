@@ -1,4 +1,4 @@
-SquidCursor is a decorator that wraps a standard Android Cursor. DatabaseDao's query() method returns a SquidCursor, and is the only method in the framework to do so. Because SquidCursor is a CursorWrapper, you can use one anywhere a standard Cursor is expected.
+SquidCursor is a decorator that wraps a standard Android Cursor. SquidDatabase's query() method returns a SquidCursor, and is the only method in the framework to do so. Because SquidCursor is a CursorWrapper, you can use one anywhere a standard Cursor is expected.
 
 ### So what's special about SquidCursor?
 #### Typesafe getter
@@ -17,7 +17,7 @@ The typesafe getter can be useful when you're working with a cursor, but only ne
 You may have noticed that SquidCursor has a type parameter that extends AbstractModel. When you call `query` on a SquidDatabase, you pass a model class object that your SquidCursor will be parametrized by. This type parameter is not very strict--it's really just a hint to consumers what kind of model object they might want to use with that cursor. For example, model objects can be constructed from their type of cursor:
 
 ```java
-SquidCursor<Person> personCursor = dao.query(Person.class, Query.select()...);
+SquidCursor<Person> personCursor = database.query(Person.class, Query.select()...);
 personCursor.moveToFirst();
 Person firstPerson = new Person(personCursor);
 ```
@@ -42,6 +42,6 @@ String url = person.get(ProfilePicture.URL);
 ***
 
 See also:
-* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)
 * [Using SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Using-SquidCursorLoader)
 * [Using SquidCursorAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidCursorAdapter)

@@ -59,6 +59,6 @@ Model classes also define Table objects that are used when constructing queries 
 
 See also:
 * [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
-* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)
 * [Setting up a database for your app](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
 * [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views)

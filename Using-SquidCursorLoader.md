@@ -9,7 +9,7 @@ LoaderCallbacks<SquidCursor<Person>> votersLoaderCallbacks =
     public Loader<SquidCursor<Person>> onCreateLoader(int id, Bundle args) {
         Query query = Query.select(Person.PROPERTIES).where(Person.AGE.gt(18));
         SquidCursorLoader<Person> loader =
-                new SquidCursorLoader<Person>(context, dao, Person.class, query);
+                new SquidCursorLoader<Person>(context, database, Person.class, query);
         return loader;
     }
     /* other methods */
@@ -19,14 +19,14 @@ LoaderCallbacks<SquidCursor<Person>> votersLoaderCallbacks =
 Optionally, you can call setNotificationUri() to register a Uri to listen for changes on. If the Uri is notified of changes, the loader will be refreshed:
 ```java
 SquidCursorLoader<Person> loader =
-        new SquidCursorLoader<Person>(context, dao, Person.class, query);
+        new SquidCursorLoader<Person>(context, database, Person.class, query);
 loader.setNotificationUri(Person.CONTENT_URI);
 ```
 
 ***
 
 See also:
-* [Using DatabaseDao](https://github.com/yahoo/squidb/wiki/Using-DatabaseDao)
+* [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)
 * [Listening for data changes with UriNotifier](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes-with-UriNotifier)
 * [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
 * [Using SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor)

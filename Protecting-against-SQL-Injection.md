@@ -61,9 +61,9 @@ SELECT a, b, c FROM <table> WHERE (0)/*) ORDER BY */UNION SELECT type, name, sql
 
 Rather than try to check the selection string for anomalies ourselves, we take another approach: Compile the query twice, once with an additional set of parentheses around the WHERE clause and once without. If you construct each of those statements again with the additional parentheses, you'll find they no longer compile and SQLite will throw an error. Compensating for the number of parentheses in either compilation makes the other fail.
 
-If you use ContentProviderQueryBuilder with strict mode enabled, and then use DatabaseDao to execute the query, this is exactly what happens. The presence of any raw selection from the caller will cause this additional compilation step when the query is executed.
+If you use ContentProviderQueryBuilder with strict mode enabled, and then use a SquidDatabase to execute the query, this is exactly what happens. The presence of any raw selection from the caller will cause this additional compilation step when the query is executed.
 
 In summary, to protect yourself from SQL injection attacks inside your ContentProvider, you should use ContentProviderQueryBuilder and _always_
 * provide a ProjectionMap
 * call `setStrict(true)`
-* execute the query using DatabaseDao
+* execute the query using a SquidDatabase instance

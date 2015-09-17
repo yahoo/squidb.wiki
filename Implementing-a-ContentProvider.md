@@ -102,7 +102,7 @@ What we need then is a way to express this inner SELECT as its own model.
 
 Let's look at /students, where we need to alias one column and calculate some other columns by joining on course_enrollments. Here's a model spec for this: [ContractStudent spec](https://gist.github.com/jdkoren/05ef6d84573d515fbedd)
 
-This model is based on a view rather than a table. The basics of this are covered in [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views). What's important here are the use of `@Alias` on the ENROLL_DATE property and the presence of the CREDITS_EARNED and GPA properties, which are derived from functions. The resulting View in the generated file will select all of these with their properly aliased names. 
+This model is based on a view rather than a table. The basics of this are covered in [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views). What's important here are the use of `@Alias` on the ENROLL_DATE property and the presence of the CREDITS_EARNED and GPA properties, which are derived from functions. The resulting View in the generated file will select all of these with their properly aliased names.
 
 A view is really a pre-defined query, so it is interchangeable with a subquery in the Subquery Pattern. The main difference is that views lead to prettier sql, but subqueries don't need to be maintained in the DB if your schema/desired perspective ever changes. Once we add this view to our database, queries for /students simply look like this:
 ```sql
@@ -116,7 +116,7 @@ This is a "Subquery Model"; it's declared the same way as a ViewModel, but becau
 ```sql
 SELECT [projection] FROM (
     SELECT courses._id AS _id, courses.code AS code, ..., course_enrollments.grade AS grade
-    FROM courses 
+    FROM courses
     INNER JOIN course_enrollments ON (courses._id = course_enrollments.course_id)
 ) AS subquery WHERE [selection] ORDER BY [sortOrder]
 ```
@@ -133,7 +133,7 @@ public Cursor queryStudents(String[] projection, String selection, String[] sele
             new ContentProviderQueryBuilder(ContractStudent.class);
     builder.setStrict(true);
     Query query = builder.build(projection, selection, selectionArgs, sortOrder);
-    return databaseDao.query(ContractStudent.class, query);
+    return database.query(ContractStudent.class, query);
 }
 ```
 
@@ -145,7 +145,7 @@ public Cursor queryCoursesByStudent(long studentId, String[] projection, String 
     builder.setStrict(true);
     Query query = builder.build(projection, selection, selectionArgs, sortOrder);
     query.where(CoursesByStudent.STUDENT_ID.eq(studentId));
-    return databaseDao.query(CoursesByStudent.class, query);
+    return database.query(CoursesByStudent.class, query);
 }
 ```
 
@@ -161,13 +161,13 @@ public Cursor queryFaculty(String[] projection, String selection, String[] selec
     map.put(FacultyMember.ID);
     map.put(FacultyMember.NAME);
     map.put(FacultyMember.DEPARTMENT);
-    
+
     ContentProviderQueryBuilder builder = new ContentProviderQueryBuilder()
             .setStrict(true)
             .setDataSource(FacultyMember.TABLE)
             .setProjectionMap(map);
     Query query = builder.build(projection, selection, selectionArgs, sortOrder);
-    return databaseDao.query(FacultyMember.class, query);
+    return database.query(FacultyMember.class, query);
 }
 ```
 
@@ -188,14 +188,14 @@ public Uri insertStudent(ContentValues values) {
 
     Student student = contractStudent.mapToModel(new Student());
     validateStudent(student); // Make sure the provided values are sane
-    databaseDao.createNew(student); // insert the new row
-    
+    database.createNew(student); // insert the new row
+
     Uri uri = Students.getContentUri(student.getId()); // student now has an ID
     return uri;
 }
 ```
 
-Notice the use of `databaseDao.createNew()`; we could use `databaseDao.persist()` instead, but in that case we should clear the ID of the student before attempting the insert (in case the values to insert contained a mapping for _id).
+Notice the use of `database.createNew()`; we could use `database.persist()` instead, but in that case we should clear the ID of the student before attempting the insert (in case the values to insert contained a mapping for \_id).
 
 For URIs where inserts need to add data to multiple tables, you can call `mapToModel()` once for each constituent table model and perform the insert.
 
@@ -211,11 +211,11 @@ public int updateStudents(ContentValues values, String selection, String[] selec
     Student template = contractStudent.mapToModel(new Student());
     template.setId(TableModel.NO_ID); // don't allow updating _id
     validateStudent(student); // Make sure the provided values are sane
-    
+
     Query query = Query.select(ContractStudent.ID)
 			.from(ContractStudent.VIEW)
 			.where(Criterion.fromRawSelection(selection, selectionArgs));
-    int count = databaseDao.update(Student.ID.in(query), template);
+    int count = database.update(Student.ID.in(query), template);
     return count;
 }
 ```
