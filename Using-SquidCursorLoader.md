@@ -27,7 +27,7 @@ loader.setNotificationUri(Person.CONTENT_URI);
 
 See also:
 * [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)
-* [Listening for data changes with UriNotifier](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes-with-UriNotifier)
+* [Listening for data changes with UriNotifier](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes#Listening-for-Uri-changes)
 * [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
 * [Using SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor)
 * [Using SquidCursorAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidCursorAdapter)
