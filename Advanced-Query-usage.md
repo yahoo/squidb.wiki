@@ -21,10 +21,10 @@ But how do you actually change the arguments if you want to re-issue the same qu
 AtomicReference<String> guid = new AtomicReference("guid1");
 Query queryForGuid = Query.select().from(Person.TABLE).where(Person.GUID.eq(guid));
 
-Person personWithGuid1 = dao.fetchByQuery(Person.class, queryForGuid);
+Person personWithGuid1 = database.fetchByQuery(Person.class, queryForGuid);
 
 guid.set("guid2"); // Change the variable argument
-Person personWithGuid2 = dao.fetchByQuery(Person.class, queryForGuid); // Query the dao again with the same query object
+Person personWithGuid2 = database.fetchByQuery(Person.class, queryForGuid); // Query the dao again with the same query object
 ```
 SquiDB will cache the SQL string underlying the query and efficiently detect only the changed arguments when re-issuing the query, so the overhead is minimal.
 

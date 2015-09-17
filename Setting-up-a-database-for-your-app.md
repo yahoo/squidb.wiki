@@ -1,5 +1,5 @@
 ### Required setup
-Users of SquiDB create a subclass of AbstractDatabase to manage database administration. AbstractDatabase handles all the business logic of opening/closing the database and triggering migrations when the db version has changed and needs to be upgraded. Your custom subclass of it only needs to implement a few abstract methods to be up and running.
+Users of SquiDB create a subclass of SquidDatabase to manage database administration. SquidDatabase handles all the business logic of opening/closing the database and triggering migrations when the db version has changed and needs to be upgraded. Your custom subclass of it only needs to implement a few abstract methods to be up and running.
 
 Required methods:
 ```java
@@ -25,22 +25,15 @@ View[] getViews(); // Like getTables(), but for SQL views. Return the Views that
 
 Index[] getIndexes(); // Return any Indexes that should be created when initializing a new database.
 
-void onTablesCreated(SQLiteDatabase db); // Called after tables (and other database members)
+void onTablesCreated(SQLiteDatabaseWrapper db); // Called after tables (and other database members)
                                          // have been created when initializing a new database
 
 void onError(String message, Throwable error); // The default implementation logs errors
 ```
 
-For a complete list of protected methods your AbstractDatabase subclass can override, see the [AbstractDatabase](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/AbstractDatabase.java) javadocs.
+For a complete list of protected methods your AbstractDatabase subclass can override, see the [SquidDatabase](https://github.com/yahoo/squidb/blob/master/squidb/src/com/yahoo/squidb/data/SquidDatabase.java) javadocs.
 
-### Use your database instance to construct a DatabaseDao
-DatabaseDao is the preferred object for all database reads and writes, and is constructed as a wrapper to an AbstractDatabase subclass:
-
-```java
-DatabaseDao dao = new DatabaseDao(new MyDatabase(context));
-```
-
-It is *highly* recommended that you create your AbstractDatabase subclass and its corresponding DatabaseDao as singletons--this will save you a ton of hassle trying to debug concurrent DB access. Just make them singletons and you won't have to worry about it.
+It is *highly* recommended that you create your SquidDatabase subclass instances as singletons, one per database. This will save you a ton of hassle trying to debug concurrent DB access. Just make them singletons and you won't have to worry about it.
 
 ***
 See also:

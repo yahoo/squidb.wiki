@@ -35,7 +35,7 @@ If you find yourself building the same Query object over and over again with jus
 // Don't do this
 for (int i = 0; i < 100; i++) {
     Query query = Query.select(Person.NAME).from(Person.TABLE).where(Person.AGE.eq(i));
-    SquidCursor<Person> cursor = dao.query(Person.class, query);
+    SquidCursor<Person> cursor = database.query(Person.class, query);
     try {
         Log.i("There are " + cursor.getCount() + " people of age " + i);
         printNames(cursor);
@@ -55,7 +55,7 @@ AtomicReference<Integer> age = new AtomicReference<Integer>(0);
 Query query = Query.select(Person.NAME).from(Person.TABLE).where(Person.AGE.eq(age));
 for (int i = 0; i < 100; i++) {
     age.set(i);
-    SquidCursor<Person> cursor = dao.query(Person.class, query);
+    SquidCursor<Person> cursor = database.query(Person.class, query);
     try {
         Log.i("There are " + cursor.getCount() + " people of age " + i);
         printNames(cursor);
@@ -70,11 +70,11 @@ In this version only a single Query object is allocated, and it is only compiled
 A caveat: Query objects are not thread safe, so if you are reusing a Query object that might be accessed from multiple threads or in some kind of reentrant method, you might want to consider having separate query objects for those cases so that some other thread doesn't change the arguments to the query out from under you.
 
 ### Don't query for more information than you need
-While it might be tempting to always use Query.select() with no arguments (i.e. select *) or Query.select(Model.PROPERTIES) because they are cleaner and include everything you might need, sometimes selecting more than you need can have undesirable memory overhead. For example:
+While it might be tempting to always use Query.select() with no arguments (i.e. select \*) or Query.select(Model.PROPERTIES) because they are cleaner and include everything you might need, sometimes selecting more than you need can have undesirable memory overhead. For example:
 
 ```java
 Query query = Query.select(Person.PROPERTIES).where(Person.AGE.gt(18));
-SquidCursor<Person> cursor = dao.query(Person.class, query);
+SquidCursor<Person> cursor = database.query(Person.class, query);
 try {
     Person person = new Person();
     while (cursor.moveToNext()) {
@@ -99,7 +99,7 @@ Model objects are very lightweight and easily reusable, but in some cases you ma
 ```java
 Map<Long, String> idsToNames = new HashMap<Long, String>();
 Query query = Query.select(Person.NAME, Person.AGE).where(Person.AGE.gt(18));
-SquidCursor<Person> cursor = dao.query(Person.class, query);
+SquidCursor<Person> cursor = database.query(Person.class, query);
 try {
     while (cursor.moveToNext()) {
         Long id = cursor.get(Person.ID);

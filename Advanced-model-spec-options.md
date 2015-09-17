@@ -1,7 +1,7 @@
 Occasionally there will be times when you want to exercise greater control over your table schemas. The TableModelSpec annotation has several optional fields to help you exercise greater control over how your table is defined. See the [TableModelSpec](https://github.com/yahoo/squidb/blob/master/squidb-annotations/src/com/yahoo/squidb/annotations/TableModelSpec.java) Javadocs for more information about these options.
 
 ### @ColumnSpec
-The @ColumnSpec annotation allows you greater control over your column definitions. Fields in your model spec can be annotated with PropertyExtras like so:
+The @ColumnSpec annotation allows you greater control over your column definitions. Fields in your model spec can be annotated with ColumnSpec like so:
 ```java
 @TableModelSpec(className="Person", tableName="people")
 public class PersonSpec {

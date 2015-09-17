@@ -1,6 +1,6 @@
-SquidCursorLoader is the analogue to Android's [CursorLoader](http://developer.android.com/reference/android/content/CursorLoader.html). Instead of querying a ContentResolver to return a Cursor, it queries a DatabaseDao to return a SquidCursor. Queries done with SquidCursorLoader are asynchronous, so they won't block the UI thread waiting for the database.
+SquidCursorLoader is the analogue to Android's [CursorLoader](http://developer.android.com/reference/android/content/CursorLoader.html). Instead of querying a ContentResolver to return a Cursor, it queries a SquidDatabase to return a SquidCursor. Queries done with SquidCursorLoader are asynchronous, so they won't block the UI thread waiting for the database.
 
-To construct a SquidCursorLoader, you need an instance of DatabaseDao and a SquiDB Query object. Most often, you will construct a SquidCursorLoader in the context of implementing [LoaderCallbacks](http://developer.android.com/reference/android/app/LoaderManager.LoaderCallbacks.html):
+To construct a SquidCursorLoader, you need an instance of SquidDatabase and a SquiDB Query object. Most often, you will construct a SquidCursorLoader in the context of implementing [LoaderCallbacks](http://developer.android.com/reference/android/app/LoaderManager.LoaderCallbacks.html):
 
 ```java
 LoaderCallbacks<SquidCursor<Person>> votersLoaderCallbacks =

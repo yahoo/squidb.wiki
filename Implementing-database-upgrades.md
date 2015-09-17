@@ -1,5 +1,5 @@
 ### Migration utilities
-AbstractDatabase includes a wide variety of built in methods to help you implement database migrations. Most of these methods begin with "try" and return true if the operation was successful or false if something went wrong. Available utilities include:
+SquidDatabase includes a wide variety of built in methods to help you implement database migrations. Most of these methods begin with "try" and return true if the operation was successful or false if something went wrong. Available utilities include:
 * tryCreateTable() & tryDropTable()
 * tryCreateView() & tryDropView()
 * tryAddColumn()

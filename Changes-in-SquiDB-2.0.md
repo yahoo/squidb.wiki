@@ -1,4 +1,5 @@
 ## SquiDB 2.0 API changes
+The SquiDB API changed in a few small but significant ways in version 2.0 This document outlines the changes as well as some examples of how to update your code for the new APIs.
 
 ###  DatabaseDao and AbstractDatabase replaced by unified SquidDatabase
 This is the biggest API change in SquiDB 2.0. The DatabaseDao class is gone, so any code that references an instance of it will need to be updated. We don't make this change lightly, but feel that it's in the best interest of the API moving forward. Here are some of the reasons behind this change:
@@ -138,7 +139,6 @@ public class MyDatabase extends SquidDatabase {
 The SquiDB code generator now supports a significantly more robust plugin API for adding custom functionality to SquiDB's code generation process. Users can write plugins to add nearly arbitrary code to generated models. Much of SquiDB's default code generation has also been reimplemented as a set of plugins, many of which can be disabled using a compile-time option if the behavior is not desired. For more information, see the wiki page.
 
 ### SquidRecyclerAdapter and changes to SquidCursorAdapter
-
 * Introduced a squidb-recyclerview module. This module depends on the v7 recyclerview support library and implements a version of RecyclerView.Adapter paired with a SquiDB version of ViewHolder that holds a model object in addition to the view. This model object is populated for each row before binding the view as a convenience.
 * SquidCursorAdapter no longer takes a Context in its constructor
-* SquidCursorAdapter no longer requires an `_id` column to fulfill the getItemId() contract. If one is provided, it will be used and hasStableIds will return true; otherwise, hasStableIds will return false. If the model instance passed to the adapter constructor is a TableModel, that table's id property will be used by default. 
+* SquidCursorAdapter no longer requires an `_id` column to fulfill the getItemId() contract. If one is provided, it will be used and hasStableIds will return true; otherwise, hasStableIds will return false. If the model instance passed to the adapter constructor is a TableModel, that table's id property will be used by default.

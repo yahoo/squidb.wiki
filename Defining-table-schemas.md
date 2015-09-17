@@ -15,7 +15,7 @@ public class PersonSpec {
 }
 ```
 
-This corresponds to a schema for a table named "people". The table will be represented by a subclass of TableModel named "Person" and have four columns: an automatically generated primary key column named "_id", a text column named "firstName", a text column named "lastName", and a numeric column named "age".
+This corresponds to a schema for a table named "people". The table will be represented by a subclass of TableModel named "Person" and have four columns: an automatically generated primary key column named "\_id", a text column named "firstName", a text column named "lastName", and a numeric column named "age".
 
 The supported types you can use to declare columns are:
 * any Java primitive or any boxed version thereof (int/Integer, boolean/Boolean, etc.)
@@ -23,7 +23,7 @@ The supported types you can use to declare columns are:
 * byte\[\] (for blobs)
 
 ### Custom primary key definitions
-By default, SquiDB will generate a LongProperty defining the primary key column for the table named "_id". If you are using SquiDB with a legacy database that has a different name for the primary key column or if you just want to give your id column a different name, you can use the `@PrimaryKey` annotation:
+By default, SquiDB will generate a LongProperty defining the primary key column for the table named "\_id". If you are using SquiDB with a legacy database that has a different name for the primary key column or if you just want to give your id column a different name, you can use the `@PrimaryKey` annotation:
 
 ```java
 @TableModelSpec(className="Person", tableName="people")

@@ -3,13 +3,13 @@ SquiDB includes a set of classes you can use to construct SQL statements in an o
 "language" objects use a builder-like pattern and are meant to be a 1:1 correspondence with the SQL they are compiled into, making them easy to read and understand. The object you will probably encounter is most frequently is Query, which lets you construct SELECT statements.
 
 ### Things you can select
-To start building a Query object, use either the .select() or .selectDistinct() static methods. These methods take a variable number of Field objects, so naturally you can select anything that is or extends from Field (see [Fields, Properties, and Functions](https://github.com/yahoo/squidb/wiki/Fields,-Properties,-and-Functions)). Most commonly this will be some list of model properties (see [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)). To select all properties of a given model, you can use the PROPERTIES array that every model class has. To make a query of the form "select *" you can simply call either method with no arguments.
+To start building a Query object, use either the .select() or .selectDistinct() static methods. These methods take a variable number of Field objects, so naturally you can select anything that is or extends from Field (see [Fields, Properties, and Functions](https://github.com/yahoo/squidb/wiki/Fields,-Properties,-and-Functions)). Most commonly this will be some list of model properties (see [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)). To select all properties of a given model, you can use the PROPERTIES array that every model class has. To make a query of the form "select \*" you can simply call either method with no arguments.
 ```java
 Query query = Query.select(Person.PROPERTIES); // Selects all columns from the person class
 Query selectAll = Query.select(); // Equivalent to "select *"
 ```
 
-To add more Fields to the select list, you can call .selectMore() and pass in another variable number of Fields. Note that if you call Query.select() and then add more Fields using .selectMore(), the query will no longer be of the form "select *" and will instead be "select [fields added by selectMore()]".
+To add more Fields to the select list, you can call .selectMore() and pass in another variable number of Fields. Note that if you call Query.select() and then add more Fields using .selectMore(), the query will no longer be of the form "select \*" and will instead be "select [fields added by selectMore()]".
 
 ### Criterion
 Criterion represents a boolean predicate, suitable for use in WHERE clauses or join constraints. Usually you'll construct a Criterion object from a Field (or a Property, or a Function). All the basic SQLite comparison operators are supported via Java methods:

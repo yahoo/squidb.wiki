@@ -24,9 +24,9 @@ repositories {
 apply plugin: 'com.neenbedankt.android-apt'
 
 dependencies {
-    compile 'com.yahoo.squidb:squidb:1.1.0'
-    compile 'com.yahoo.squidb:squidb-annotations:1.1.0'
-    apt 'com.yahoo.squidb:squidb-processor:1.1.0'
+    compile 'com.yahoo.squidb:squidb:2.0.0'
+    compile 'com.yahoo.squidb:squidb-annotations:2.0.0'
+    apt 'com.yahoo.squidb:squidb-processor:2.0.0'
 }
 ```
 
@@ -39,9 +39,9 @@ Most users will not need to use code generator plugins. However, for those who d
 
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb:1.1.0' // SquiDB main project
-    compile 'com.yahoo.squidb:squidb-annotations:1.1.0' // SquiDB annotations project
-    apt 'com.yahoo.squidb:squidb-processor:1.1.0' // SquiDB code generator
+    compile 'com.yahoo.squidb:squidb:2.0.0' // SquiDB main project
+    compile 'com.yahoo.squidb:squidb-annotations:2.0.0' // SquiDB annotations project
+    apt 'com.yahoo.squidb:squidb-processor:2.0.0' // SquiDB code generator
 
     compile project(':squidb-jackson-plugin') // Jackson plugin code module
     compile project(':squidb-jackson-annotations') // Jackson plugin annotations
@@ -50,11 +50,11 @@ dependencies {
 
 apt {
     arguments {
-        squidbPlugins "com.yahoo.squidb.jackson.JacksonPropertyGeneratorFactory"
+        squidbPlugins 'com.yahoo.squidb.jackson.JacksonFieldPlugin'
     }
 }
 ```
-Note how we also pass an argument to the `apt` process to declare any `PluggablePropertyGeneratorFactory` classes that should be included during annotation processing.
+Note how we also pass an argument to the `apt.arguments` configuration to declare any `Plugin` classes that should be included during annotation processing.
 
 #### Building from source
 If you choose to clone the squidb repository and build from source, most of the above steps remain the same. The first change is to add the required projects to your Android Studio workspace by declaring them in your `settings.gradle` file:
@@ -73,12 +73,6 @@ dependencies {
     compile project(':squidb')
     compile project(':squidb-annotations')
     apt project(':squidb-processor')
-}
-
-apt {
-    arguments {
-        squidbPlugins "com.yahoo.squidb.jackson.JacksonPropertyGeneratorFactory"
-    }
 }
 ```
 

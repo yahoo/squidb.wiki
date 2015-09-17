@@ -1,6 +1,6 @@
 Model classes are objects representing rows in a SQLite table (thereby also defining the schema for that table). Typically, you will want the SquiDB code generator to write your model classes for you using [spec files](https://github.com/yahoo/squidb/wiki/Defining-table-schemas). Classes representing a row in a table extend TableModel, while classes representing a row in a view or subquery result extend ViewModel (see [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views) for more information about ViewModels). Both TableModel and ViewModel extend from the base class AbstractModel.
 
-Model classes declare one or more constants using the provided [Property](https://github.com/yahoo/squidb/wiki/Properties) classes. Each such constant declaration corresponds to a typed column in the table.
+Model classes declare one or more constants using the provided [Property](https://github.com/yahoo/squidb/wiki/Fields,-Properties,-and-Functions) classes. Each such constant declaration corresponds to a typed column in the table.
 
 ```java
 public class Person extends TableModel {

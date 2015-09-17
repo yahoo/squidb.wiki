@@ -16,7 +16,7 @@ Aside from providing type safety, Properties are advantageous over Fields when u
 Field<String> stringLiteral = Field.selectLiteral("foo bar baz", "foo");
 IntegerProperty intLiteral = IntegerProperty.literal(17, "seventeen");
 // select people._id, 'foo bar baz' as foo, 17 as seventeen from people;
-SquidCursor<Person> cursor = dao.query(Query.select(Person.ID, stringLiteral, intLiteral);
+SquidCursor<Person> cursor = database.query(Query.select(Person.ID, stringLiteral, intLiteral);
 cursor.moveToFirst();
 Person person = new Person(cursor);
 // both of these lines produce a compile time error
@@ -35,18 +35,18 @@ Functions can be used anywhere a Field can, such as the select list of a Query o
 ```java
 // select ... from people where length(first_name) >= 7;
 Function<Integer> nameLength = Function.length(Person.FIRST_NAME);
-SquidCursor<Person> cursor = dao.query(Person.class, Query.select(Person.PROPERTIES)
+SquidCursor<Person> cursor = database.query(Person.class, Query.select(Person.PROPERTIES)
         .where(nameLength.gte(7)));
 ```
 
 Given the advantages of using properties, if you are using functions in your queries, you will likely want to wrap them with the appropriate Property type. This allows you to read that value into models or directly from the cursor. Here's how to incorporate that into the example from above:
 
 ```java
-// select ..., length(people.first_name) as nameLength from people 
+// select ..., length(people.first_name) as nameLength from people
 //     where length(people.first_name) >= 7;
 Function<Integer> nameLengthFunc = Function.length(Person.FIRST_NAME);
 IntegerProperty nameLength = IntegerProperty.fromFunction(nameLengthFunc, "nameLength");
-SquidCursor<Person> cursor = Query.select(Person.PROPERTIES).selectMore(nameLength)
+SquidCursor<Person> cursor = database.query(Person.class, Query.select(Person.PROPERTIES).selectMore(nameLength)
         .where(nameLength.gte(7)));
 cursor.moveToFirst();
 // reading from cursor
@@ -64,7 +64,7 @@ String nameLength = "nameLength";
 Function<Integer> function = Function.length(Person.FIRST_NAME);
 IntegerProperty nameLengthProp = IntegerProperty.fromFunction(function, nameLength);
 Field<Integer> nameLengthField = Field.field(nameLength);
-SquidCursor<Person> cursor = Query.select(Person.PROPERTIES).selectMore(nameLengthProp)
+SquidCursor<Person> cursor = database.query(Person.class, Query.select(Person.PROPERTIES).selectMore(nameLengthProp)
         .where(nameLengthField.gte(7)));
 ```
 
@@ -82,7 +82,7 @@ In the latter case, you should declare the aliased property in a variable if you
 ```java
 StringProperty fname = Person.FIRST_NAME.as("fname");
 Query query = Query.select(fname).from(Person.TABLE);
-SquidCursor<Person> cursor = dao.query(Person.class, query);
+SquidCursor<Person> cursor = database.query(Person.class, query);
 if (cursor.moveToFirst()) {
     String fname = cursor.get(fname); // This will work
     String firstName = cursor.get(Person.FIRST_NAME); // This will throw a runtime exception
