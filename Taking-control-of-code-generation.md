@@ -1,6 +1,6 @@
 SquiDB provides various options and APIs to give you a greater degree of control over the code generation process. There are compile-time flags you can set in your build.gradle to disable some default behaviors, or you can write plugins to generate additional code for an even greater degree of control.
 
-### Compile-time options
+## Compile-time options
 SquiDB supports the following options to alter the default code generation behavior:
 * `disableDefaultConstructors`: this option disables the four default constructors generated in each model class
 * `disableImplements`: this option disables processing of the @Implements annotation
@@ -15,7 +15,7 @@ Most users will not need to use these options unless they are specifically conce
 apt {
     arguments {
         // Use a comma-separated list
-        squidbPlugins 'disableDefaultContentValues,disableGettersAndSetters'
+        squidbOptions 'disableDefaultContentValues,disableGettersAndSetters'
         squidbPlugins '<comma separated plugin list>'
     }
 }
@@ -23,10 +23,10 @@ apt {
 
 Also see [Adding SquiDB as a dependency: Using code generator plugins](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency#Using-code-generator-plugins) for instructions on how to integrate plugins with the build process.
 
-### Writing code generation plugins
+## Writing code generation plugins
 Users can also write plugins that add to the code generation process. Plugins are implemented as small jar files containing a subclass of `Plugin`, and can add code before, during, or after any of the several phases that code generation goes through. Plugins are also given an opportunity to handle fields declared in model specs if they want to define custom logic for property generation.
 
-#### Available hooks
+### Available hooks
 Model generation is divided into several distinct phases:
 1. Class declaration (class name, extends, implements)
 2. Schema declaration
@@ -49,11 +49,8 @@ Much of the core functionality of the code generator has been implemented as a c
 ### Handling custom fields in the model spec
 Plugins can also define custom handling for fields in a model spec, or add additional columns to the model that don't directly correspond to a field in the spec.
 
-#### Handling custom field types
-[NEED TO WRITE SOMETHING HERE]
-
 #### Adding additional columns
-Plugins can also add column definitions to models that don't correspond to a field in the spec itself using the `afterProcessVariableElements` hook. For example, one could imagine that certain tables in a database would correspond to remote entities on a server, with their own remote guids. A plugin could define an additional annotation @Syncable, and add a `REMOTE_GUID` field to any model specs annotated with @Syncable:
+Plugins can add columns to models that don't correspond to a field in the spec itself using the `afterProcessVariableElements` hook. For example, one could imagine that certain tables in a database would correspond to remote entities on a server, with their own remote guids. A plugin could define an additional annotation @Syncable, and add a `GUID` field to any model specs annotated with @Syncable:
 
 ```java
 public class SyncablePlugin extends Plugin {
@@ -62,19 +59,68 @@ public class SyncablePlugin extends Plugin {
 
     public SyncablePlugin(ModelSpec<?> modelSpec, PluginEnvironment pluginEnv) {
         super(modelSpec, pluginEnv);
-        isSyncable = modelSpec.getModelSpecElement().getAnnotation(Syncable.class) != null;
+        isSyncable = modelSpec.getModelSpecElement()
+            .getAnnotation(Syncable.class) != null;
+    }
+
+    @Override
+    public boolean hasChangesForModelSpec() {
+        // Other plugin methods will only be called if this method returns true,
+        // so overriding it saves you from doing the checks in the other hooks
+        return isSyncable;
     }
 
     @Override
     public void afterProcessVariableElements() {
-        if (isSyncable) {
-            modelSpec.addPropertyGenerator(new BasicStringPropertyGenerator(modelSpec, "guid", utils));
-        }
+        // This will add the column to the model, along with getters and setters
+        modelSpec.addPropertyGenerator(
+            new BasicStringPropertyGenerator(modelSpec, "guid", utils));
+    }
+
+    @Override
+    public void emitMethods(JavaFileWriter writer) throws IOException {
+        // This emits a helper method "public boolean existsOnServer()", which
+        // delegates to the "containsNonNullValue method
+        MethodDeclarationParameters method = new MethodDeclarationParameters()
+                .setMethodName("existsOnServer")
+                .setModifiers(Modifier.PUBLIC)
+                .setReturnType(CoreTypes.PRIMITIVE_BOOLEAN);
+        writer.beginMethodDefinition(method);
+        writer.writeStatement(Expressions.returnExpr(
+            Expressions.callMethod("containsNonNullValue", "GUID")));
+        writer.finishMethodDefinition();
     }
 }
 ```
-This plugin would create a StringProperty GUID in any model annotated with @Syncable.
+
+#### Handling custom field types
+Plugins can also handle the VariableElements (i.e. fields) in model specs to extend the code generator's ability and handle more than just the basic primitive column types. For documentation on how to write such a plugin, see [Writing plugins for custom data types](https://github.com/yahoo/squidb/wiki/Writing-plugins-for-custom-data-types).
+
+### Adding user plugins to code generation
+Plugins may consist of a single jar, or (like SquiDB), they could consist of multiple modules--e.g. a core module, a set of annotations, and the compile-time code generator. You can apply code generator plugins using the same principle in your gradle file as you did for the SquiDB project itself:
+
+```gradle
+dependencies {
+    compile 'com.yahoo.squidb:squidb:2.0.0' // SquiDB main project
+    compile 'com.yahoo.squidb:squidb-annotations:2.0.0' // SquiDB annotations project
+    apt 'com.yahoo.squidb:squidb-processor:2.0.0' // SquiDB code generator
+
+    compile project(':squidb-jackson-plugin') // Jackson plugin code module
+    compile project(':squidb-jackson-annotations') // Jackson plugin annotations
+    apt project(':squidb-jackson-compiler') // Jackson plugin compile-time code generator
+}
+```
+
+The code generation component of the plugin (i.e. the class extending `Plugin`) needs to be declared in the apt.arguments configuration of your build.gradle, using a comma separated list of fully qualified class names. If you want plugins to run in a particular order (or take precedence over default plugins), you can declare a priority of "high", "normal", or "low" on the plugins listed. Default is normal:
+
+```gradle
+apt {
+    arguments {
+        squidbPlugins 'com.yahoo.squidb.jackson.JacksonFieldPlugin,com.example.MyPlugin:high,com.example.AnotherPlugin:low'
+    }
+}
+```
 ***
 
 See also:
-[Adding SquiDB as a dependency: Using code generator plugins](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency#Using-code-generator-plugins)
+* [Adding SquiDB as a dependency](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency)

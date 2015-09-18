@@ -34,28 +34,6 @@ As you can see, you will need the squidb and squidb-annotations project as compi
 
 The SquiDB artifacts are available via jCenter, so you will need to make sure you have `jcenter()` in your `repositories` block.
 
-#### Using code generator plugins
-Most users will not need to use code generator plugins. However, for those who do, setting them up in your build process is pretty easy. Plugins may consist of a single jar, or (like SquiDB), they could consist of multiple modules--e.g. a core module, a set of annotations, and the compile-time code generator. You can apply code generator plugins using the same principle in your gradle file as you did for the SquiDB project itself:
-
-```gradle
-dependencies {
-    compile 'com.yahoo.squidb:squidb:2.0.0' // SquiDB main project
-    compile 'com.yahoo.squidb:squidb-annotations:2.0.0' // SquiDB annotations project
-    apt 'com.yahoo.squidb:squidb-processor:2.0.0' // SquiDB code generator
-
-    compile project(':squidb-jackson-plugin') // Jackson plugin code module
-    compile project(':squidb-jackson-annotations') // Jackson plugin annotations
-    apt project(':squidb-jackson-compiler') // Jackson plugin compile-time code generator
-}
-
-apt {
-    arguments {
-        squidbPlugins 'com.yahoo.squidb.jackson.JacksonFieldPlugin'
-    }
-}
-```
-Note how we also pass an argument to the `apt.arguments` configuration to declare any `Plugin` classes that should be included during annotation processing.
-
 #### Building from source
 If you choose to clone the squidb repository and build from source, most of the above steps remain the same. The first change is to add the required projects to your Android Studio workspace by declaring them in your `settings.gradle` file:
 
@@ -79,4 +57,4 @@ dependencies {
 
 ***
 See also:
-* [Writing plugins for custom data types](https://github.com/yahoo/squidb/wiki/Writing-plugins-for-custom-data-types)
+* [Taking control of code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation)
