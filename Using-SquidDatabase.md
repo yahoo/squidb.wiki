@@ -167,4 +167,4 @@ See also:
 * [Other SQLite grammar objects](https://github.com/yahoo/squidb/wiki/Other-SQLite-grammar-objects)
 * [Using SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor)
 * [Using SquidCursorLoader](https://github.com/yahoo/squidb/wiki/Using-SquidCursorLoader)
-* [Listening for data changes]([NEEDS LINK])
+* [Listening for data changes](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes)

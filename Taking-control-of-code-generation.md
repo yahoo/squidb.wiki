@@ -21,7 +21,7 @@ apt {
 }
 ```
 
-Also see [Adding SquiDB as a dependency: Using code generator plugins](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency#Using-code-generator-plugins) for instructions on how to integrate plugins with the build process.
+Also see [Adding user plugins to code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation#Adding-user-plugins-to-code-generation) for instructions on how to integrate plugins with the build process.
 
 ## Writing code generation plugins
 Users can also write plugins that add to the code generation process. Plugins are implemented as small jar files containing a subclass of `Plugin`, and can add code before, during, or after any of the several phases that code generation goes through. Plugins are also given an opportunity to handle fields declared in model specs if they want to define custom logic for property generation.
@@ -124,3 +124,4 @@ apt {
 
 See also:
 * [Adding SquiDB as a dependency](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency)
+* [Writing plugins for custom data types](https://github.com/yahoo/squidb/wiki/Writing-plugins-for-custom-data-types)

@@ -26,7 +26,7 @@ While you can only call the model constructor with an appropriately-typed instan
 ```java
 SquidCursor<ProfilePicture> cursor = database.query(ProfilePicture.class,
     Query.select(ProfilePicture.URL, Person.FIRST_NAME)
-    .innerJoin(Person.TABLE, ProfilePicture.PERSON_ID.eq(Person.ID);
+    .innerJoin(Person.TABLE, ProfilePicture.PERSON_ID.eq(Person.ID)));
 
 cursor.moveToFirst();
 // Can't construct directly from the cursor since it's parametrized by ProfilePicture...

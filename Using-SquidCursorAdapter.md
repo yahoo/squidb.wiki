@@ -75,3 +75,8 @@ adapter.swapCursor(cursor);
 ```
 
 If you are calling swapCursor() to populate the adapter from LoaderCallbacks.onLoadFinished(), you are encouraged to call swapCursor(null) in onLoaderReset().
+
+***
+See also:
+
+* [Using SquidRecyclerAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidRecyclerAdapter)

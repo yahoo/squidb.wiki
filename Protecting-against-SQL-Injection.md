@@ -21,7 +21,7 @@ SELECT * from sqlite_master;-- FROM <table>
 
 The `--` is a comment, causing SQLite to ignore the remainder of the line (and thus the rest of the query). Clearly this is bad; this query will literally dump the contents of `sqlite_master`, allowing an attacker to discover tables and columns that should remain private.
 
-To protect against this, use ContentProviderQueryBuilder and ProjectionMap. These two tools are described in [Implementing a ContentProvider](https://github.com/yahoo/squidb/wiki/Implementing-a-ContentProvider#tools), but here's a simplistic example:
+To protect against this, use ContentProviderQueryBuilder and ProjectionMap. These two tools are described in [Implementing a ContentProvider](https://github.com/yahoo/squidb/wiki/Implementing-a-ContentProvider#handling-queries), but here's a simplistic example:
 
 ```java
 ProjectionMap map = new ProjectionMap();

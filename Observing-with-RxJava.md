@@ -42,3 +42,7 @@ database.persist(new Person().setFirstName("E").setLastName("F")
 // Count hasn't changed
 assertEquals(1, callCount.get());
 ```
+
+***
+See also:
+* [Listening for data changes](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes)
