@@ -166,4 +166,4 @@ See the apt-utils documentation for more information on how writing expression w
 ***
 See also:
 * [Using code generator plugins](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency#using-code-generator-plugins)
-* For a sample plugin: [SquiDB Jackson plugin](https://github.com/yahoo/squidb/tree/master/squidb-jackson-plugin)
+* For a sample field handling plugin: [SquiDB Jackson plugin](https://github.com/yahoo/squidb/tree/master/squidb-jackson-plugin)

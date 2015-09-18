@@ -35,7 +35,7 @@ As you can see, you will need the squidb and squidb-annotations project as compi
 The SquiDB artifacts are available via jCenter, so you will need to make sure you have `jcenter()` in your `repositories` block.
 
 #### Using code generator plugins
-Most users will not need to use code generator plugins. However, for those who do, setting them up in your build process is pretty easy. Like SquiDB, plugins will probably consist of three projects--a core module, a set of annotations, and the compile-time code generator. You can apply code generator plugins using the same principle in your gradle file as you did for the SquiDB project itself:
+Most users will not need to use code generator plugins. However, for those who do, setting them up in your build process is pretty easy. Plugins may consist of a single jar, or (like SquiDB), they could consist of multiple modules--e.g. a core module, a set of annotations, and the compile-time code generator. You can apply code generator plugins using the same principle in your gradle file as you did for the SquiDB project itself:
 
 ```gradle
 dependencies {
