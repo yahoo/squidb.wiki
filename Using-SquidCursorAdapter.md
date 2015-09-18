@@ -2,9 +2,9 @@
 SquidCursorAdapter is an abstract implementation of a BaseAdapter that wraps a SquidCursor. To construct a SquidCursorAdapter, you need to provide an empty "template" model object of the type to be used for the adapter. Generally this is done as follows:
 
 ```java
-public class PeopleAdapter extends SquidCursorAdapter<Person> {
-    public PeopleAdapter(Context context) {
-        super(context, new Person());
+public class PersonAdapter extends SquidCursorAdapter<Person> {
+    public PersonAdapter() {
+        super(new Person());
     }
     ...
 }
@@ -14,14 +14,14 @@ Optionally, you can pass a Property<Long> to the adapter constructor to specify 
 
 ```java
 public class PeopleViewAdapter extends SquidCursorAdapter<ViewPerson> {
-    public PeopleViewAdapter(Context context) {
-        super(context, new ViewPerson(), ViewPerson.PERSON_ID);
+    public PeopleViewAdapter() {
+        super(new ViewPerson(), ViewPerson.PERSON_ID);
     }
     ...
 }
 ```
 
-If no id column is present in the cursor backing the adapter, it will throw an exception when calling getItemId(). For this reason you should make sure your cursor has an id column, or if there is no way to provide one, override getItemId() and hasStableIds() to calculate row ids differently.
+If no id column is present in the cursor backing the adapter, it will return 0 for `getItemId()` and `false` for `hasStableIds()`. If you do not provide an id column, it is recommended (although not mandatory) that you override getItemId() and hasStableIds() to calculate row ids differently.
 
 ### A warning about getItem()
 The model object you pass to the adapter will be reused by the adapter for calls to getItem() (see [Maximizing SquiDB performance](https://github.com/yahoo/squidb/wiki/Maximizing-SquiDB-performance) for an example of reusing model objects). A reusable object is significantly better for performance, but it comes with some caveats. For example, you can't call getItem() on two different positions in the same scope:
@@ -69,7 +69,7 @@ public class PersonAdapter extends SquidCursorAdapter<Person> {
 ### Populating the adapter with data
 To populate the adapter with data, call swapCursor() with an instance of SquidCursor:
 ```java
-PeopleAdapter adapter = new PeopleAdapter(context);
+PersonAdapter adapter = new PersonAdapter(context);
 SquidCursor<Person> cursor = ...;
 adapter.swapCursor(cursor);
 ```
