@@ -10,7 +10,7 @@ public class PeopleAdapter extends SquidCursorAdapter<Person> {
 }
 ```
 
-Optionally, you can pass a Property<Long> to the adapter constructor to specify a column that should be used to satisfy CursorAdapter's getItemId() contract. By default, the TableModel.ID property (the _id column) will be used for TableModels, but if your cursor is on ViewModels or does not have a column named _id, you are strongly recommended to specify a column to use for the id:
+Optionally, you can pass a Property<Long> to the adapter constructor to specify a column that should be used to satisfy CursorAdapter's getItemId() contract. By default, the TableModel.ID property (the \_id column) will be used for TableModels, but if your cursor is on ViewModels or does not have a column named \_id, you are strongly recommended to specify a column to use for the id:
 
 ```java
 public class PeopleViewAdapter extends SquidCursorAdapter<ViewPerson> {

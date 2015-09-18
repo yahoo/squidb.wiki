@@ -142,5 +142,5 @@ public class MyDatabase extends SquidDatabase {
 
 ***
 See also:
-- [Setting up a database](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
-- [Implementing database upgrades](https://github.com/yahoo/squidb/wiki/Implementing-database-upgrades)
+* [Setting up a database](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app)
+* [Implementing database upgrades](https://github.com/yahoo/squidb/wiki/Implementing-database-upgrades)

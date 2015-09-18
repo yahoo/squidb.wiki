@@ -16,7 +16,7 @@ Aside from providing type safety, Properties are advantageous over Fields when u
 Field<String> stringLiteral = Field.selectLiteral("foo bar baz", "foo");
 IntegerProperty intLiteral = IntegerProperty.literal(17, "seventeen");
 // select people._id, 'foo bar baz' as foo, 17 as seventeen from people;
-SquidCursor<Person> cursor = database.query(Query.select(Person.ID, stringLiteral, intLiteral);
+SquidCursor<Person> cursor = database.query(Query.select(Person.ID, stringLiteral, intLiteral));
 cursor.moveToFirst();
 Person person = new Person(cursor);
 // both of these lines produce a compile time error
