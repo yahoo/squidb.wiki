@@ -55,7 +55,7 @@ SquiDB supports using a subquery in place of a table or a view. If you do this w
 
 When you use a subquery in place of a table in the from clause, the subquery is acting like a virtual table, with its own name. That means you can't just freely use the property objects from the models in the subquery--those property objects are qualified by their original table names. In other words, you can't do this:
 ```sql
-select table._id from (select table._id as _id from people) as subquery
+select people._id from (select people._id as _id from people) as subquery
 ```
 
 In order to manually work with subqueries in SquiDB, you'll want to convert the Query into an instance of SubqueryTable, and then use qualifyField to modify the property objects that you are selecting. Fortunately, this is pretty easy:

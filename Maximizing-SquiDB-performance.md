@@ -3,7 +3,7 @@ While SquiDB is fast and lightweight out of the box, there are a few things you 
 ### Reuse model objects
 In some ORMs, the cost of inflating model objects from a cursor can be a big dent in performance. SquiDB's model objects are implemented in such a way that they can be reused/reinflated with new data, so to speak, without any noticeable negative effects in speed or memory usage.
 
-For example, suppose you're iterating through a cursor and want to operate on each row using a model object, but don't actually need the information about each model object to live outside the scope of the loop. A simple implementation might look like this:
+For example, suppose you're iterating through a cursor and want to operate on each row using a model object, but don't actually need the information about each model object to live outside the scope of the loop. A naive implementation might look like this:
 ```java
 SquidCursor<Person> cursor = ...;
 while (cursor.moveToNext()) {
@@ -51,7 +51,7 @@ Instead, you can use AtomicReferences in your criterions to let SquiDB know that
 
 ```java
 // A better approach
-AtomicReference<Integer> age = new AtomicReference<Integer>(0);
+AtomicReference<Integer> age = new AtomicReference<Integer>(0); // AtomicInteger would also work
 Query query = Query.select(Person.NAME).from(Person.TABLE).where(Person.AGE.eq(age));
 for (int i = 0; i < 100; i++) {
     age.set(i);
@@ -67,7 +67,7 @@ for (int i = 0; i < 100; i++) {
 
 In this version only a single Query object is allocated, and it is only compiled into SQL once. The cached SQL with dynamically bound arguments is used for each iteration of the loop, saving lots of String allocation overhead.
 
-A caveat: Query objects are not thread safe, so if you are reusing a Query object that might be accessed from multiple threads or in some kind of reentrant method, you might want to consider having separate query objects for those cases so that some other thread doesn't change the arguments to the query out from under you.
+A caveat: Query objects are not thread safe, so if you are reusing a Query object that might be accessed from multiple threads or in some kind of reentrant method, you might want to consider having separate query objects (maybe using a ThreadLocal) for those cases so that some other thread doesn't change the arguments to the query out from under you.
 
 ### Don't query for more information than you need
 While it might be tempting to always use Query.select() with no arguments (i.e. select \*) or Query.select(Model.PROPERTIES) because they are cleaner and include everything you might need, sometimes selecting more than you need can have undesirable memory overhead. For example:

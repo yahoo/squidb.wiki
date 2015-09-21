@@ -55,4 +55,4 @@ If you are calling swapCursor() to populate the adapter from LoaderCallbacks.onL
 ***
 See also:
 
-* [Using SquidRecyclerAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidRecyclerAdapter)
+* [Using SquidCursorAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidCursorAdapter)

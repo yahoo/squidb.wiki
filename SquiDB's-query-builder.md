@@ -95,7 +95,7 @@ String sql = "select " + PersonColumns.AGE + ", " + ProfileImageColumns.URL + " 
 String[] sqlArgs = {"Sam", Integer.toString(18)};
 ```
 * The above example uses the '?' character as placeholders for arguments to the statement. This is good practice, but it makes the code harder to read and necessitates that extra string array for the arguments. SquiDB's query language inserts those placeholders for you when compiling the Query object and binds the arguments automatically at query time.
-* The above code is also prone to errors when updating sql adds, removes, or changes the contents of sqlArgs. You must always count the number of '?'s to find the appropriate argument in the array. For large and complex queries, this can be difficult.
+* The above code is also prone to errors when updating the SQL adds, removes, or reorders the contents of sqlArgs. You must always count the number of '?'s to find the appropriate argument in the array. For large and complex queries, this can be difficult.
 * It prevents several classes of typos. You won't ever mistype a keyword or forget a space character somewhere.
 * You can't refer to a column you've removed from your schema. It would be a compile-time error.
 * Building a SELECT statement with Property objects adds type information that raw SQL can't provide.

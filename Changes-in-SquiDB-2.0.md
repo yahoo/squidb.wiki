@@ -1,5 +1,5 @@
 ## SquiDB 2.0 API changes
-The SquiDB API changed in a few small but significant ways in version 2.0 This document outlines the changes as well as some examples of how to update your code for the new APIs.
+The SquiDB API changed in a few significant ways in version 2.0. The changes are such that upgrading your code to use the new APIs should be straightforward. This document outlines the changes as well as some examples of how to update your code for the new APIs.
 
 ###  DatabaseDao and AbstractDatabase replaced by unified SquidDatabase
 This is the biggest API change in SquiDB 2.0. The DatabaseDao class is gone, so any code that references an instance of it will need to be updated. We don't make this change lightly, but feel that it's in the best interest of the API moving forward. Here are some of the reasons behind this change:
@@ -10,11 +10,11 @@ This is the biggest API change in SquiDB 2.0. The DatabaseDao class is gone, so 
 
 SquidDatabase includes all the same methods DatabaseDao used to (with the exception of some changes to UriNotifiers; see below), so you can call the same methods on it directly wherever you are currently calling DatabaseDao. This may be a big change, but it's a conceptually simple one when it comes to updating your code.
 
-#### Relevant API changes:
+#### How to upgrade from version 1.x:
 * Where you used to create a singleton instance of DatabaseDao wrapping a singleton instance of your AbstractDatabase subclass, now create just a singleton instance of your SquidDatabase subclass instead.
- * E.g. If you are using dependency injection to get an instance of DatabaseDao, `@Inject DatabaseDao dao` becomes `@Inject MyDatabase db`
-* AbstractDatabase.getName, a protected abstract method, is now a public abstract method in SquidDatabase
-* Occurrences of SQLiteDatabase in hooks like onUpgrade have been replaced with SQLiteDatabaseWrapper. The interfaces are identical so no method calls will need to change, but the method signatures themselves will need to be updated. This is to support connecting to custom SQLite builds (see below)
+ * E.g. If you are using dependency injection to get an instance of DatabaseDao, `@Inject DatabaseDao dao` becomes `@Inject MyDatabase db`.
+* AbstractDatabase.getName, a protected abstract method, is now a public abstract method in SquidDatabase.
+* Occurrences of SQLiteDatabase in hooks like onUpgrade have been replaced with SQLiteDatabaseWrapper. The interfaces are identical so no method calls will need to change, but the method signatures themselves will need to be updated. This is to support connecting to custom SQLite builds (see below).
 
 These:
 ```java
@@ -62,9 +62,9 @@ MyDatabase database = new MyDatabase(context);
 DatabaseDao used to allow you to register UriNotifier objects to listen to tables and send notifications to Uris via the Android ContentResolver when table writes occurred. This mechanism still exists, but it is now part of a more generic notification mechanism.
 
 #### ReactiveSquidDatabase
-An add-on module has been added for those who wish to listen for data changes using RxJava Observables. Users can add `squidb-reactive` as a dependency to gain access to `ReactiveSquidDatabase`, an extension of SquidDatabase that adds apis for working with RxJava. See the ReactiveSquidDatabase Javadocs for more information.
+An add-on module has been added for those who wish to listen for data changes using RxJava Observables. Users can add `squidb-reactive` as a dependency to gain access to `ReactiveSquidDatabase`, an extension of SquidDatabase that adds APIs for working with RxJava. See the [ReactiveSquidDatabase Javadocs](https://github.com/yahoo/squidb/blob/master/squidb-addons/squidb-reactive/src/com/yahoo/squidb/reactive/ReactiveSquidDatabase.java) for more information.
 
-#### Relevant API changes:
+#### How to upgrade from version 1.x:
 * UriNotifier now subclasses the generic class DataChangedNotifier. UriNotifier's abstract method `addUrisToNotify` has been replaced by DataChangedNotifier's abstract method `accumulateNotificationObjects`:
 
 This:
@@ -114,7 +114,7 @@ database.countAll(Model.class);
 ### Ability to connect to a custom SQLite build
 With stock Android, you're pretty much stuck with the build of SQLite that comes with the phone. In SquiDB 2.0, we've added the ability to build SQLite from source using the NDK and Android SQLite Bindings project from the SQLite developers, and connect to that version of SQLite from your SquidDatabase instances.
 
-This feature is completely optional--by default, SquidDatabase will still connect to the version of SQLite that comes with the phone. We've provided default implementations of adapter classes for connecting to custom SQLite builds in the new `squidb-sqlite-bindings` project. This project includes the source code from the Android SQLite Bindings project, builds from the SQLite amalgamation files, and includes adapters for plugging in to SquidDatabase. You can use it as-is or swap in a different version of the amalgamation files and compile yourself. Actually connecting it to SquidDatabase is dead simple:
+This feature is completely optional--by default, SquidDatabase will still connect to the version of SQLite that comes with the phone. We've provided default implementations of adapter classes for connecting to custom SQLite builds in the new `squidb-sqlite-bindings` project. This project includes the source code from the [Android SQLite Bindings project](https://www.sqlite.org/android/doc/trunk/www/index.wiki), builds from the SQLite amalgamation files, and includes adapters for plugging in to SquidDatabase. You can use it as-is or swap in a different version of the amalgamation files and compile yourself. Actually connecting it to SquidDatabase is dead simple:
 
 In build.gradle:
 ```
@@ -136,9 +136,12 @@ public class MyDatabase extends SquidDatabase {
 ```
 
 ### Enhanced code generation plugin API
-The SquiDB code generator now supports a significantly more robust plugin API for adding custom functionality to SquiDB's code generation process. Users can write plugins to add nearly arbitrary code to generated models. Much of SquiDB's default code generation has also been reimplemented as a set of plugins, many of which can be disabled using a compile-time option if the behavior is not desired. For more information, see the wiki page.
+The SquiDB code generator now supports a significantly more robust plugin API for adding custom functionality to SquiDB's code generation process. Users can write plugins to add nearly arbitrary code to generated models. Much of SquiDB's default code generation has also been reimplemented as a set of plugins, many of which can be disabled using a compile-time option if the behavior is not desired. For more information, see [Taking control of code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation).
 
 ### SquidRecyclerAdapter and changes to SquidCursorAdapter
-* Introduced a squidb-recyclerview module. This module depends on the v7 recyclerview support library and implements a version of RecyclerView.Adapter paired with a SquiDB version of ViewHolder that holds a model object in addition to the view. This model object is populated for each row before binding the view as a convenience.
+* Introduced the `squidb-recyclerview` module. This module depends on the v7 recyclerview support library and implements a version of RecyclerView.Adapter paired with a SquiDB version of ViewHolder that holds a model object in addition to the view. This model object is populated for each row before binding the view as a convenience. For more information see [Using SquidRecyclerAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidRecyclerAdapter).
 * SquidCursorAdapter no longer takes a Context in its constructor
 * SquidCursorAdapter no longer requires an `_id` column to fulfill the getItemId() contract. If one is provided, it will be used and hasStableIds will return true; otherwise, hasStableIds will return false. If the model instance passed to the adapter constructor is a TableModel, that table's id property will be used by default.
+
+### SquidSupportCursorLoader
+* Introduced the `squidb-support-loader` module. This module provides an implementation of SquidCursorLoader that uses the support library version of AsyncTaskLoader instead of the stock Android SDK version.

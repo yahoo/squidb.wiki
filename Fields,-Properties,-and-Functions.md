@@ -23,8 +23,8 @@ Person person = new Person(cursor);
 String foo1 = cursor.get(stringLiteral);
 String foo2 = person.get(stringLiteral);
 // both of these lines return 17
-int a = cursor.get(intLiteral);
-int b = person.get(intLiteral);
+Integer a = cursor.get(intLiteral);
+Integer b = person.get(intLiteral);
 ```
 
 ## Functions
@@ -50,7 +50,7 @@ SquidCursor<Person> cursor = database.query(Person.class, Query.select(Person.PR
         .where(nameLength.gte(7)));
 cursor.moveToFirst();
 // reading from cursor
-int length = cursor.get(nameLength);
+Integer length = cursor.get(nameLength);
 // populating model and reading from it
 Person person = new Person(cursor);
 length = person.get(nameLength);

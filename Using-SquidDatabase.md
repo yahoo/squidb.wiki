@@ -2,7 +2,7 @@
 SquidDatabase is your one-stop shop for all the read/write operations you'll do on your database. You [define a subclass of SquidDatabase](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app) for each kind of database in your app, with one instance per distinct database. It supports all the basic CRUD operations as well as several other useful utilities.
 
 ## Create
-Many of the insert operations on the database operate on instances of a [TableModel subclass](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes). Whatever properties are set on the instance of the table model will be used to insert a new row into the database. Typically, you will want to use the .persist() method to insert a new row:
+Many of the insert operations on the database operate on instances of a [TableModel subclass](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes). Whatever properties are set on the instance of the table model will be used to insert a new row into the database. Typically, you will want to use the `persist()` method to insert a new row:
 ```java
 Person newPerson = new Person();
 newPerson.setFirstName("Sam");
@@ -17,12 +17,12 @@ database.persist(newPerson);
 long rowId = newPerson.getId();
 ```
 
-You can also use .persistWithOnConflict() if you want to manually specify a conflict algorithm to use.
+You can also use `persistWithOnConflict()` if you want to manually specify a conflict algorithm to use.
 
-Note that .persist() will only insert a new row if the model you are persisting doesn't have its id property set. If it does, SquidDatabase will treat it as an update instead (see the Update section below). If you want to create a new row from the model object regardless of whether or not an id is set, you can call .createNew(model), which will clear the id property and insert a new row automatically. However, we recommend you use .persist() or .persistWithOnConflict() in most cases.
+Note that `persist()` will only insert a new row if the model you are persisting doesn't have its id property set. If it does, SquidDatabase will treat it as an update instead (see the Update section below). If you want to create a new row from the model object regardless of whether or not an id is set, you can call `createNew(model)`, which will clear the id property and insert a new row automatically. However, we recommend you use `persist()` or `persistWithOnConflict()` in most cases.
 
 ## Read
-To read data from the database, you will either use the .query() method or one of various "fetch" methods.
+To read data from the database, you will either use the `query()` method or one of various `fetch` methods.
 ### Query
 SquidDatabase.query() is probably the most common method of reading data from the database. It takes as arguments a model class and a [SquiDB query object](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder), and returns a [SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor).
 
@@ -33,8 +33,8 @@ The model class argument is optional, but highly recommended. Its purpose is two
 
 ```java
 // from clause is left out; SquidDatabase will infer it from Person.class
-Query allVoters = Query.select(Person.PROPERTIES).where(Person.AGE.gte(18));
-SquidCursor<User> voters = database.query(Person.class, allVoters);
+Query votersQuery = Query.select(Person.PROPERTIES).where(Person.AGE.gte(18));
+SquidCursor<User> voters = database.query(Person.class, votersQuery);
 
 try {
     Person p = new Person();
@@ -50,7 +50,7 @@ try {
 Note the pattern of creating a single Person object and repopulating it from the cursor during each loop iteration. See [Maximizing SquiDB performance](https://github.com/yahoo/squidb/wiki/Maximizing-SquiDB-performance) for more information.
 
 ### Fetch methods
-There are three methods on SquidDatabase that begin with "fetch": fetch(), fetchByCriterion(), and fetchByQuery(). Like with .query, these methods can infer the table to select from. The fetch methods are distinct from query in that instead of returning a SquidCursor of many results, they return only a single model object of the type specified by the model class argument.
+There are three methods on SquidDatabase that begin with "fetch": `fetch()`, `fetchByCriterion()`, and `fetchByQuery()`. Like with `query()`, these methods can infer the table to select from. The fetch methods are distinct from query in that instead of returning a SquidCursor of many results, they return only a single model object of the type specified by the model class argument.
 
 `fetch()` gets a model object by row id:
 ```java

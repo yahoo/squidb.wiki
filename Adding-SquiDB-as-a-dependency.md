@@ -1,6 +1,4 @@
 ### Adding SquiDB as a dependency
-SquiDB artifacts are currently hosted on the Yahoo Maven repository, with JCenter mirroring coming soon.
-
 The SquiDB code generator uses the Java Annotation Processing Tool, or APT. You're probably already familiar with APT, even if you don't know it--it's used by a variety of popular projects, including Square's dependency injector [Dagger](http://square.github.io/dagger/).
 
 For enabling APT code generation in your project, we recommend using [this gradle plugin](https://bitbucket.org/hvisser/android-apt). The plugin is easy to apply to your project by adding to your `build.gradle` file. A gradle file for a project that depends on SquiDB would look something like this:
@@ -35,7 +33,7 @@ As you can see, you will need the squidb and squidb-annotations project as compi
 The SquiDB artifacts are available via jCenter, so you will need to make sure you have `jcenter()` in your `repositories` block.
 
 #### Building from source
-If you choose to clone the squidb repository and build from source, most of the above steps remain the same. The first change is to add the required projects to your Android Studio workspace by declaring them in your `settings.gradle` file:
+If you choose to clone the SquiDB repository and build from source, most of the above steps remain the same. The first change is to add the required projects to your Android Studio workspace by declaring them in your `settings.gradle` file:
 
 ```
 include ':squidb'

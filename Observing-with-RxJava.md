@@ -4,7 +4,7 @@ ReactiveSquidDatabase introduces six new methods:
 * `observeTable(SqlTable<?> table)` returns an Observable that will emit the table itself each time the table is written to
 * `observeTableAndEmit(SqlTable<?> table, T objectToEmit)` returns an Observable that will emit the given object each time the table is written to. You could for example pass a Query to be run.
 * `observeTablesAndEmit(Collection<SqlTable<?>> tables, T objectToEmit)` returns an Observable that will emit the given object each time any of the given tables are written to
-* An version of each of these three methods that also takes a boolean argument "emitOnFirstSubscribe"
+* An additional version of each of these three methods that also takes a boolean argument `emitOnFirstSubscribe`
 
 Example usage:
 ```java
