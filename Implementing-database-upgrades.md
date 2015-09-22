@@ -89,7 +89,7 @@ public class MyDatabase extends SquidDatabase {
 ```
 
 ### Some people just want to watch the world burn
-You may have noticed that onUpgrade() returns a boolean value. This indicates whether or not the upgrade completed successfully. If you determine that an upgrade could not complete successfully, you can return false. Additionally, if the code in onUpgrade() throws any exceptions, this will be caught and be treated as if onUpgrade() returned false.
+You may have noticed that onUpgrade() returns a boolean value. This indicates whether or not the upgrade completed successfully. If you determine that an upgrade could not complete successfully, you can return false (you can check the return values of the "try" methods if you're extra paranoid). Additionally, if the code in onUpgrade() throws any exceptions, this will be caught and be treated as if onUpgrade() returned false.
 
 When an unsuccessful upgrade occurs, two things happen:
 

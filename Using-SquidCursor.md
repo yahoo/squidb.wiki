@@ -14,7 +14,7 @@ Of course, those methods would throw exceptions if those columns weren't present
 The typesafe getter can be useful when you're working with a cursor, but only need one specific field and don't want to instantiate a new model object for the entire row. While model objects are very lightweight and don't cost much to inflate, sometimes it's easier to just work with the cursor directly.
 
 #### Type parameter
-You may have noticed that SquidCursor has a type parameter that extends AbstractModel. When you call `query` on a SquidDatabase, you pass a model class object that your SquidCursor will be parametrized by. This type parameter is not very strict--it's really just a hint to consumers what kind of model object they might want to use with that cursor. For example, model objects can be constructed from their type of cursor:
+You may have noticed that SquidCursor has a type parameter that extends AbstractModel. When you call `query()` on a SquidDatabase, you pass a model class object that your SquidCursor will be parametrized by. This type parameter is not very strict--it's really just a hint to consumers what kind of model object they might want to use with that cursor. For example, model objects can be constructed from their type of cursor:
 
 ```java
 SquidCursor<Person> personCursor = database.query(Person.class, Query.select()...);

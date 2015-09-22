@@ -140,8 +140,6 @@ public MyModel setCustomDataField(CustomData data) {
 }
 ```
 
-See the apt-utils documentation for more information on how writing expression works and for more advanced options.
-
 ***
 See also:
 * [Taking control of code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation)

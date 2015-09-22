@@ -35,7 +35,7 @@ public class PersonSpec {
 }
 ```
 
-This will make the generated Person object have a no-argument method .getFullName():
+This will make the generated Person object have a no-argument method `getFullName()`:
 ```java
 Person p = database.fetch(Person.class, 1);
 String fullName = p.getFullName();

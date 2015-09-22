@@ -13,8 +13,6 @@ Table[] getTables(); // Return the tables that should be created when initializi
 void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion); // Handle database upgrades
 ```
 
-We recommend that you implement your SquidDatabase subclass as a singleton. In other words, one instance for each distinct database in your app.
-
 ### Optional setup
 
 There are several optional methods you can override as well. Here are some common ones:

@@ -29,7 +29,7 @@ Person personWithGuid2 = database.fetchByQuery(Person.class, queryForGuid); // Q
 SquiDB will cache the SQL string underlying the query and efficiently detect only the changed arguments when re-issuing the query, so the overhead is minimal.
 
 ### fork() and freeze()
-By default, Query objects are mutable. That means, if you have a Query object and you call something like .where(Criterion), the new criterion will be added to the existing object and the same object will be returned. Sometimes though, you want to make absolutely sure that other threads, classes, etc. don't modify your carefully constructed, publicly accessible Query objects. In these cases, you can call freeze() on your query object.
+By default, Query objects are mutable. That means, if you have a Query object and you call something like `where(Criterion)`, the new criterion will be added to the existing object and the same object will be returned. Sometimes though, you want to make absolutely sure that other threads, classes, etc. don't modify your carefully constructed, publicly accessible Query objects. In these cases, you can call `freeze()` on your query object.
 
 ```java
 Query immutableQuery = Query.select().from(Person.TABLE).where(Person.AGE.gte(18)).freeze();
@@ -39,7 +39,7 @@ Query immutableQuery = Query.select().from(Person.TABLE).where(Person.AGE.gte(18
 Query mutatedVersion = immutableQuery.where(Person.AGE.lt(70));
 ```
 
-Similarly, if you want to get a copy of a query and know you're not modifying the original, you can use fork():
+Similarly, if you want to get a copy of a query and know you're not modifying the original, you can use `fork()`:
 
 ```java
 // Same as above, but still mutable

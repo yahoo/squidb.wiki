@@ -10,7 +10,7 @@ Property objects represent a column in a model object. They also enable SquiDB's
 * DoubleProperty (getters and setters use Double)
 * BlobProperty (getters and setters use byte[])
 
-Aside from providing type safety, Properties are advantageous over Fields when using Query objects and SquidCursors obtained by running those queries. You can only use SquidCursor's .get() method with a Property, and only Properties are read into model objects populated from a SquidCursor.
+Aside from providing type safety, Properties are advantageous over Fields when using Query objects and SquidCursors obtained by running those queries. You can only use SquidCursor's `get()` method with a Property, and only Properties are read into model objects populated from a SquidCursor.
 
 ```java
 Field<String> stringLiteral = Field.selectLiteral("foo bar baz", "foo");
@@ -69,7 +69,7 @@ SquidCursor<Person> cursor = database.query(Person.class, Query.select(Person.PR
 ```
 
 ## Aliases
-All of the above objects can be aliased using the .as() method. In fact, creating a Property from a Function as a previous example illustrates does exactly this under the hood. The difference is apparent when you inspect the generated SQLite statement in both cases:
+All of the above objects can be aliased using the `as()` method. In fact, creating a Property from a Function as a previous example illustrates does exactly this under the hood. The difference is apparent when you inspect the generated SQLite statement in both cases:
 
 ```java
 // select people.first_name as first_name from people

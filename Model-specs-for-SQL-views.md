@@ -73,7 +73,7 @@ String name = nameAndImage.getPersonFirstName();
 long personId = nameAndImage.getPersonId();
 ```
 
-Perhaps the most powerful feature of ViewModel objects though is that they know what other models they were constructed from, and which fields correspond to which source model. This allows you to "split" them out into objects corresponding to their original sources using the special mapToModel() method:
+Perhaps the most powerful feature of ViewModel objects though is that they know what other models they were constructed from, and which fields correspond to which source model. This allows you to "split" them out into objects corresponding to their original sources using the special `mapToModel()` method:
 ```java
 // Imagine this view model has person_first_name = "Sam",
 // person_id = 1, profile_image_id = 2, and url = "http://some.url"

@@ -1,7 +1,7 @@
 SquiDB provides various options and APIs to give you a greater degree of control over the code generation process. There are compile-time flags you can set in your build.gradle to disable some default behaviors, or you can write plugins to generate additional code for an even greater degree of control.
 
 ## Compile-time options
-SquiDB supports the following options to alter the default code generation behavior:
+SquiDB supports the following compile-time option flags to alter the default code generation behavior:
 * `disableDefaultConstructors`: this option disables the four default constructors generated in each model class
 * `disableImplements`: this option disables processing of the @Implements annotation
 * `disableModelMethod`: this option disables processing of the @ModelMethod implementation, as well as the copying of instance and static methods from the model spec to the generated model class
@@ -9,7 +9,7 @@ SquiDB supports the following options to alter the default code generation behav
 * `disableDefaultContentValues`: this option disables the in-memory default content values used as for fallback values in empty models
 * `disableGettersAndSetters`: this option disables the default getters and setters that are generated for each column in the model
 
-Most users will not need to use these options unless they are specifically concerned with keeping their method count down or if they want to reimplement similar functionality using their own plugins. To use any of these options, you can declare them in the apt.arguments configuration of your build.gradle:
+Most users will not need to use these options unless they are specifically concerned with keeping their method count down or if they want to reimplement similar functionality using their own plugins. To use any of these option flags, you can declare them in the apt.arguments configuration of your build.gradle:
 
 ```gradle
 apt {
@@ -32,8 +32,8 @@ Model generation is divided into several distinct phases:
 2. Schema declaration
 3. Constructor declarations
 4. Method declarations
-5. Model helpers (for parcelable, ViewModel mapping, etc.)
-6. Other code/helpers
+5. SquiDB model helpers (for Parcelable, ViewModel mapping, etc.)
+6. Any additional code/helpers
 
 The `Plugin` class contains hooks allowing code to be added to the model before, during, or after these phases. Available hooks include:
 * `addInterfacesToImplement`: for adding interfaces to the class definition
@@ -59,8 +59,9 @@ public class SyncablePlugin extends Plugin {
 
     public SyncablePlugin(ModelSpec<?> modelSpec, PluginEnvironment pluginEnv) {
         super(modelSpec, pluginEnv);
-        isSyncable = modelSpec.getModelSpecElement()
-            .getAnnotation(Syncable.class) != null;
+        // Only makes sense for TableModels annotated with @Syncable
+        isSyncable = (modelSpec instanceof TableModelSpecWrapper) &&
+            modelSpec.getModelSpecElement().getAnnotation(Syncable.class) != null;
     }
 
     @Override

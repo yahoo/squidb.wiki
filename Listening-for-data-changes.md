@@ -1,4 +1,4 @@
-SquidDatabase allows users to listen for changes to tables using DataChangedNotifier objects. DataChangedNotifier objects are constructed with a list of tables they are interested in listening to (or an empty list to listen to all tables):
+SquidDatabase allows users to listen for changes to tables using DataChangedNotifier objects. DataChangedNotifier instances are constructed with a list of tables they are interested in listening to (or an empty list to listen to all tables):
 
 ```java
 // For listening to the people table

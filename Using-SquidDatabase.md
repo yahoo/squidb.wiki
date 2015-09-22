@@ -26,7 +26,7 @@ To read data from the database, you will either use the `query()` method or one 
 ### Query
 SquidDatabase.query() is probably the most common method of reading data from the database. It takes as arguments a model class and a [SquiDB query object](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder), and returns a [SquidCursor](https://github.com/yahoo/squidb/wiki/Using-SquidCursor).
 
-The model class argument is optional, but highly recommended. Its purpose is twofold:
+The model class argument is optional (you can pass null), but recommended. Its purpose is twofold:
 
 1. SquidDatabase can automatically infer the FROM clause based on the model class, if one is not already specified on the query already. This can make your code a bit cleaner, especially for simple queries. Note that this only works for the "outer" query; if the Query contains any nested Query objects (e.g. "select from (select ...)", "select ... where column in (select ...)", any of the compound selects), then those must all have a FROM clause.
 2. The returned SquidCursor will have a type parameter of the given model class. This will serve as a hint to consumers of the cursor that they should strongly consider using that model class to interpret the results of the cursor.
@@ -156,7 +156,7 @@ Person newPerson = new Person().setFirstName("Sam");
 database.persist(newPerson);
 database.notifyChange(Person.CONTENT_URI); // Anyone listening to the Uri will get notified
 ```
-Alternatively, you can set up data change notifications to happen automatically using UriNotifier or any other DataChangedNotifier [NEEDS LINK].
+Alternatively, you can set up data change notifications to happen automatically using UriNotifier or any other [DataChangedNotifier](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes).
 
 ***
 

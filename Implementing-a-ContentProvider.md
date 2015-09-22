@@ -104,7 +104,7 @@ Let's look at /students, where we need to alias one column and calculate some ot
 
 This model is based on a view rather than a table. The basics of this are covered in [Model specs for SQL views](https://github.com/yahoo/squidb/wiki/Model-specs-for-SQL-views). What's important here are the use of `@Alias` on the ENROLL_DATE property and the presence of the CREDITS_EARNED and GPA properties, which are derived from functions. The resulting View in the generated file will select all of these with their properly aliased names.
 
-A view is really a pre-defined query, so it is interchangeable with a subquery in the Subquery Pattern. The main difference is that views lead to prettier sql, but subqueries don't need to be maintained in the DB if your schema/desired perspective ever changes. Once we add this view to our database, queries for /students simply look like this:
+A view is really a pre-defined query, so it is interchangeable with a subquery in the Subquery Pattern. The main difference is that views lead to prettier SQL (and potentially a decrease in SQL parsing overhead), but subqueries don't need to be maintained in the DB if your schema/desired perspective ever changes. Once we add this view to our database, queries for /students simply look like this:
 ```sql
 SELECT [projection] FROM view_students WHERE [selection] ORDER BY [sortOrder]
 ```
@@ -130,7 +130,7 @@ SquiDB provides a class called ContentProviderQueryBuilder to help form queries 
 ```java
 public Cursor queryStudents(String[] projection, String selection, String[] selectionArgs, String order) {
     ContentProviderQueryBuilder builder =
-            new ContentProviderQueryBuilder(ContractStudent.class);
+            new ContentProviderQueryBuilder(ContractStudent.PROPERTIES, ContractContact.VIEW);
     builder.setStrict(true);
     Query query = builder.build(projection, selection, selectionArgs, sortOrder);
     return database.query(ContractStudent.class, query);
@@ -141,7 +141,7 @@ Recall that for /students/#/courses we needed to apply a student ID at runtime. 
 ```java
 public Cursor queryCoursesByStudent(long studentId, String[] projection, String selection, String[] selectionArgs, String order) {
     ContentProviderQueryBuilder builder =
-            new ContentProviderQueryBuilder(CoursesByStudent.class);
+            new ContentProviderQueryBuilder(CoursesByStudent.PROPERTIES, CoursesByStudent.SUBQUERY);
     builder.setStrict(true);
     Query query = builder.build(projection, selection, selectionArgs, sortOrder);
     query.where(CoursesByStudent.STUDENT_ID.eq(studentId));
@@ -173,7 +173,7 @@ public Cursor queryFaculty(String[] projection, String selection, String[] selec
 
 ProjectionMap simply maps strings to Fields/Properties. If the Field/Property already has the appropriate name, as is the case with our FacultyMember properties, you can put it directly into the map and it will be mapped to its current name.
 
-In previous examples, ContentProviderQueryBuilder built this on our behalf with all the properties of the model class, as well as determined the data source directly from the model class. Here we are manually configuring the builder to provide a more restrictive ProjectionMap. When `.build()` is called, the caller's projection is compared to items in this map, and anything not found in the map is either ignored or causes an exception to be thrown, depending on whether the builder has strict mode enabled. (For information on why strict mode is important, see [Protecting against SQL Injection](https://github.com/yahoo/squidb/wiki/Protecting-against-SQL-Injection).)
+In previous examples, ContentProviderQueryBuilder built this on our behalf with all the properties of the model class, as well as determined the data source directly from the model class. Here we are manually configuring the builder to provide a more restrictive ProjectionMap. When `build()` is called, the caller's projection is compared to items in this map, and anything not found in the map is either ignored or causes an exception to be thrown, depending on whether the builder has strict mode enabled. (For information on why strict mode is important, see [Protecting against SQL Injection](https://github.com/yahoo/squidb/wiki/Protecting-against-SQL-Injection).)
 
 ### Other CRUD Operations
 
@@ -190,12 +190,11 @@ public Uri insertStudent(ContentValues values) {
     validateStudent(student); // Make sure the provided values are sane
     database.createNew(student); // insert the new row
 
-    Uri uri = Students.getContentUri(student.getId()); // student now has an ID
-    return uri;
+    return Students.getContentUri(student.getId()); // student now has an ID
 }
 ```
 
-Notice the use of `database.createNew()`; we could use `database.persist()` instead, but in that case we should clear the ID of the student before attempting the insert (in case the values to insert contained a mapping for \_id).
+Notice the use of `database.createNew()`; we could use `database.persist()` instead, but in that case we should clear the ID of the student before attempting the insert (in case the ContentValues to insert contained a value for \_id).
 
 For URIs where inserts need to add data to multiple tables, you can call `mapToModel()` once for each constituent table model and perform the insert.
 
@@ -220,7 +219,7 @@ public int updateStudents(ContentValues values, String selection, String[] selec
 }
 ```
 
-Alternatively, you could run the query separately and iterate over the cursor, performing individual updates. This might be preferable if individual write operations can have side effects that need to be resolved. If the selection is empty, you could skip the query and simply use Criterion.all for the update.
+Alternatively, you could run the query separately and iterate over the cursor, performing individual updates. This might be preferable if individual write operations can have side effects that need to be resolved. If the selection is empty, you could skip the query and simply use `database.updateAll()` for the update.
 
 Delete operations also may necessitate these strategies when using a ViewModel or "Subquery Model".
 

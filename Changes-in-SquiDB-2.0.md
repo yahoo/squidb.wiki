@@ -1,7 +1,7 @@
 ## SquiDB 2.0 API changes
 The SquiDB API changed in a few significant ways in version 2.0. The changes are such that upgrading your code to use the new APIs should be straightforward. This document outlines the changes as well as some examples of how to update your code for the new APIs.
 
-###  DatabaseDao and AbstractDatabase replaced by unified SquidDatabase
+### DatabaseDao and AbstractDatabase replaced by unified SquidDatabase
 This is the biggest API change in SquiDB 2.0. The DatabaseDao class is gone, so any code that references an instance of it will need to be updated. We don't make this change lightly, but feel that it's in the best interest of the API moving forward. Here are some of the reasons behind this change:
 
 * The fact that DatabaseDao wrapped an AbstractDatabase subclass made it hard to know what kind of database you were talking to, especially in apps with multiple databases. Now, all that's required is to subclass SquidDatabase instead of AbstractDatabase, and you can talk directly to your SquidDatabase subclass for all database I/O, which means you always know what kind of database you're talking to.
@@ -61,9 +61,6 @@ MyDatabase database = new MyDatabase(context);
 ### Fully generic data change notification mechanism
 DatabaseDao used to allow you to register UriNotifier objects to listen to tables and send notifications to Uris via the Android ContentResolver when table writes occurred. This mechanism still exists, but it is now part of a more generic notification mechanism.
 
-#### ReactiveSquidDatabase
-An add-on module has been added for those who wish to listen for data changes using RxJava Observables. Users can add `squidb-reactive` as a dependency to gain access to `ReactiveSquidDatabase`, an extension of SquidDatabase that adds APIs for working with RxJava. See the [ReactiveSquidDatabase Javadocs](https://github.com/yahoo/squidb/blob/master/squidb-addons/squidb-reactive/src/com/yahoo/squidb/reactive/ReactiveSquidDatabase.java) for more information.
-
 #### How to upgrade from version 1.x:
 * UriNotifier now subclasses the generic class DataChangedNotifier. UriNotifier's abstract method `addUrisToNotify` has been replaced by DataChangedNotifier's abstract method `accumulateNotificationObjects`:
 
@@ -95,8 +92,11 @@ new UriNotifier(Task.TABLE, Tag.TABLE) {
 * SimpleDataChangedNotifier is introduced as an alternative to UriNotifier that simply runs arbitrary code as a callback after a successful write/transaction.
 * Users can subclass DataChangedNotifier to implement their own notification system if necessary
 
+#### ReactiveSquidDatabase
+An add-on module has been added for those who wish to listen for data changes using RxJava Observables. Users can add `squidb-reactive` as a dependency to gain access to `ReactiveSquidDatabase`, an extension of SquidDatabase that adds APIs for working with RxJava. See the [ReactiveSquidDatabase Javadocs](https://github.com/yahoo/squidb/blob/master/squidb-addons/squidb-reactive/src/com/yahoo/squidb/reactive/ReactiveSquidDatabase.java) for more information.
+
 ### Some simplifications to bulk delete and update
-To delete or update all rows in a table, users would have to use the special Criterion.all object. This object had some unexpected performance characteristics (i.e. it slowed down execution of the underlying SQL), and so has been removed. Instead, to update or delete all rows, users can use these new methods:
+To delete or update all rows in a table, users would have to use the special `Criterion.all` object. This object had some unexpected performance characteristics (i.e. it slowed down execution of the underlying SQL), and so has been removed. Instead, to update or delete all rows, users can use these new methods:
 ```java
 dao.deleteWhere(Model.class, Criterion.all);
 // becomes...
@@ -119,6 +119,7 @@ This feature is completely optional--by default, SquidDatabase will still connec
 In build.gradle:
 ```
 compile project(':squidb-sqlite-bindings')
+// or compile 'com.yahoo.squidb:squidb-sqlite-bindings:2.0.0' to use a prebuilt artifact
 ```
 In your SquidDatabase subclass:
 ```java

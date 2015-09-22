@@ -23,3 +23,6 @@ protected SQLiteOpenHelperWrapper getOpenHelper(Context context, String database
 ```
 
 That's it! That database will now use your custom SQLite build instead of the stock Android build.
+
+### Caveats
+Note that the `squidb-sqlite-bindings` project may not work with _all_ builds of SQLite. It is only guaranteed to work with builds supported by the SQLite developers, since it relies on their bindings project for much of the heavy lifting. It may not work with highly customized builds. If you want to experiment with other SQLite builds, you can play with the wrapper API defined in the SquiDB [data.adapter](https://github.com/yahoo/squidb/tree/master/squidb/src/com/yahoo/squidb/data/adapter) package to facilitate the binding to SquiDB.

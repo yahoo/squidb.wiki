@@ -14,7 +14,7 @@ public class Person extends TableModel {
 
 These Property declarations serve as the table schema and integrate with SquiDB's query language to allow you to easily construct queries, where clauses, etc. that reference the corresponding columns.
 
-AbstractModel, which all model objects inherit from, provides typesafe get() and set() methods that operate on properties. For example:
+AbstractModel, which all model objects inherit from, provides typesafe `get()` and `set()` methods that operate on properties. For example:
 
 ```java
 Person p = new Person();
