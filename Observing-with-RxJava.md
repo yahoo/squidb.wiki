@@ -43,6 +43,12 @@ database.persist(new Person().setFirstName("E").setLastName("F")
 assertEquals(1, callCount.get());
 ```
 
+To add `squidb-reactive` as a dependency in build.gradle:
+```gradle
+dependencies {
+    compile 'com.yahoo.squidb:squidb-reactive:2.0.0'
+}
+```
 ***
 See also:
 * [Listening for data changes](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes)
