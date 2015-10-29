@@ -59,7 +59,7 @@ SimpleDataChangedNotifier simpleNotifier = new SimpleDataChangedNotifier(Person.
 ```
 In this example, `callCount` will be incremented once for every transaction that writes to the people table.
 
-#### Registering DataChangedNotifier to a SquidDatabase
+### Registering DataChangedNotifier to a SquidDatabase
 This is pretty easy--just call `registerDataChangedNotifier` on your SquidDatabase instance. Generally, you'll probably want to register these at instantiation time, since we highly recommend that your database objects [be singletons](https://github.com/yahoo/squidb/wiki/Setting-up-a-database-for-your-app):
 ```java
 MyDatabase database = new MyDatabase(context);
