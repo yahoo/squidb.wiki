@@ -8,6 +8,7 @@ SquiDB is a SQLite database library for Android. It is a fully-featured DAO laye
 * Easy database administration (built-in tools and hooks for migrations, etc.)
 * Built-in tools to help you easily implement secure ContentProviders
 * Can connect to SQLite builds other than the stock Android version
+* Support for iOS via j2objc is in beta -- see [this wiki page](https://github.com/yahoo/squidb/wiki/Changes-in-SquiDB-3.0).
 
 ## Getting started
 * [Adding SquiDB as a dependency](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency)
