@@ -61,7 +61,7 @@ public class CustomDataFieldPlugin extends Plugin {
     private static final DeclaredTypeName CUSTOM_DATA
         = new DeclaredTypeName("com.mypackage.CustomData");
 
-    public JacksonFieldPlugin(ModelSpec<?> modelSpec, PluginEnvironment pluginEnv) {
+    public CustomDataFieldPlugin(ModelSpec<?> modelSpec, PluginEnvironment pluginEnv) {
         super(modelSpec, pluginEnv);
     }
 
