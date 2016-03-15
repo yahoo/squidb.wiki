@@ -22,9 +22,9 @@ repositories {
 apply plugin: 'com.neenbedankt.android-apt'
 
 dependencies {
-    compile 'com.yahoo.squidb:squidb:2.0.0'
-    compile 'com.yahoo.squidb:squidb-annotations:2.0.0'
-    apt 'com.yahoo.squidb:squidb-processor:2.0.0'
+    compile 'com.yahoo.squidb:squidb:2.0.2'
+    compile 'com.yahoo.squidb:squidb-annotations:2.0.2'
+    apt 'com.yahoo.squidb:squidb-processor:2.0.2'
 }
 ```
 
