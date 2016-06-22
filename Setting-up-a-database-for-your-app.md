@@ -10,7 +10,12 @@ int getVersion(); // The current database version.
 
 Table[] getTables(); // Return the tables that should be created when initializing a new database
 
-void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion); // Handle database upgrades
+void onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion); // Handle database upgrades
+
+// This method is responsible for creating a low-level, platform-specific SQLite object. This method
+// can return e.g. an AndroidOpenHelper from the squidb-android module when running on Android, or
+// an IOSOpenHelper from the squidb-ios module when running on iOS.
+ISQLiteOpenHelper createOpenHelper(String databaseName, OpenHelperDelegate delegate, int version);
 ```
 
 ### Optional setup
@@ -21,7 +26,7 @@ View[] getViews(); // Like getTables(), but for SQL views. Return the Views that
 
 Index[] getIndexes(); // Return any Indexes that should be created when initializing a new database.
 
-void onTablesCreated(SQLiteDatabaseWrapper db); // Called after tables (and other database members)
+void onTablesCreated(ISQLiteDatabase db); // Called after tables (and other database members)
                                          // have been created when initializing a new database
 
 void onError(String message, Throwable error); // The default implementation logs errors
