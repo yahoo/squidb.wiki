@@ -2,7 +2,7 @@ SquidRecyclerAdapter is an implementation of RecyclerView.Adapter that wraps a S
 
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb-recyclerview:2.0.0'
+    compile 'com.yahoo.squidb:squidb-recyclerview:3.0.0'
 }
 ```
 
