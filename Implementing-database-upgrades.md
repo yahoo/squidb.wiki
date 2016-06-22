@@ -30,7 +30,7 @@ public class MyDatabase extends SquidDatabase {
     }
 
     @Override
-    protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    protected boolean onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion) {
         // Nothing to upgrade in v1
         return true;
     }
@@ -49,7 +49,7 @@ public class MyDatabase extends SquidDatabase {
     }
 
     @Override
-    protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    protected boolean onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion) {
         switch(oldVersion) {
         case 1:
             // This column was added in v2
@@ -72,7 +72,7 @@ public class MyDatabase extends SquidDatabase {
     }
 
     @Override
-    protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    protected boolean onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion) {
         // The fall-through style means that if a user upgrades from v1
         // to v3, and skips v2, all migrations from v1 onward will still
         // be applied in order
@@ -94,9 +94,9 @@ You may have noticed that onUpgrade() returns a boolean value. This indicates wh
 When an unsuccessful upgrade occurs, two things happen:
 
 1. The onError() method is called. By default this method simply logs the error to Logcat. You should not take any corrective action here.
-2. A call to onMigrationFailed() will occur. Inside this method you can take drastic corrective action, such as deleting the database and opening a fresh one with the recreate() method.
+2. A call to onMigrationFailed() will occur. Inside this method you can take drastic corrective action, such as deleting the database and opening a fresh one with the `recreate()` method.
 
-Note that it is safe to call recreate() during onUpgrade() as well, but it is NOT safe to call recreate() from arbitrary places in your code. Only call recreate() if you are 100% sure that no other threads might be accessing the database at the same time. If you violate this rule, horrible crashes will probably occur.
+Note that it is safe to call `recreate()` during `onUpgrade()` as well, but it is NOT safe to call `recreate()` from arbitrary places in your code. Only call `recreate()` if you are 100% sure that no other threads might be accessing the database at the same time (e.g. via open cursors). If you violate this rule, horrible crashes may occur.
 ***
 
 See also:
