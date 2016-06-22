@@ -1,58 +1,146 @@
-SquidRecyclerAdapter is an implementation of RecyclerView.Adapter that wraps a SquidCursor. It is available as a separate add-on module, which you will need to add as a dependency in your build.gradle:
+## Supporting custom data types
+In some cases, you may want to store data/objects in your database that aren't one of the basic SQLite types. [Code generation plugins](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation)) support handling model spec fields that aren't of one of the standard primitive data types. We will outline a simple example here, but for a complete plugin implementation, see the example [JSON plugin](https://github.com/yahoo/squidb/tree/master/squidb-addons/squidb-json) that supports serializing arbitrary objects to String columns as JSON.
 
-```gradle
-dependencies {
-    compile 'com.yahoo.squidb:squidb-recyclerview:3.0.0'
-}
-```
+## Implementing a plugin
+Regardless of your custom data type, you will need to serialize it to one of the basic types supported by SQLite--a number, string, or byte[]. Your custom data column will therefore be represented under the hood by one of the standard Property types, e.g. StringProperty, BlobProperty, etc.
 
-### Constructing a SquidRecyclerAdapter
-SquidRecyclerAdapter is an abstract class. Implementations of SquidRecyclerAdapter are paired with an implementation of SquidViewHolder -- a ViewHolder that also holds a reusable model instance. For example:
+Your plugin will probably be easiest to write if you first create a class with two static methods, one for serializing your custom data type into a model and one for deserializing it. Here's the basic pattern:
 
 ```java
-public class PersonViewHolder extends SquidViewHolder<Person> {
-    public PersonViewHolder(View itemView) {
-        super(itemView, new Person());
-    }
- }
-```
+// Assuming your custom data type is serialized to a String
+public static class CustomDataPluginSupport {
 
-The SquidRecyclerAdapter itself has two constructor options -- a no-arg constructor and a constructor that takes an id column. If an id column is provided, it will be used to implement `getItemId()` and the adapter will return `true` for `hasStableIds()`. Implementers must also override `onCreateViewHolder` (as usual for RecyclerView.Adapters) and `onBindSquidViewHolder` (in place of the standard `onBindViewHolder`).
-
-```java
-public class PersonAdapter extends SquidRecyclerAdapter<Person, PersonViewHolder> {
-
-    public PersonAdapter() {
-        super(Person.ID); // Use this id column for getItemId()
-    }
-
-    @Override
-    public PersonViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View view = createView(parent, viewType); // Create your view here
-        return new PersonViewHolder(view);
+    public static CustomData getCustomData(AbstractModel fromModel, StringProperty property) {
+        // The transitory values are purposed as a cache, so
+        // deserialization only needs to happen once
+        if (!model.checkTransitory(property.getName())) {
+            CustomData myData = null;
+            if (model.containsValue(property)) {
+                myData = parseCustomDataFromString(model.get(property));
+            }
+            model.putTransitory(property.getName(), myData);
+            return myData;
+        }
+        return (CustomData) model.getTransitory(property.getName());
     }
 
-    @Override
-    public void onBindSquidViewHolder(PersonViewHolder holder, int position) {
-        // Item will be populated for values at position
-        Person person = holder.item;
-
-        // Populate view
+    public static void setCustomData(AbstractModel intoModel, StringProperty property, CustomData data) {
+        String serializedData = null;
+        if (data != null) {
+             serializedData = serializeCustomDataToString(data);
+        }
+        model.set(property, serializedData);
+        model.putTransitory(property.getName(), data); // Pre-warm the transitory cache
     }
 }
 ```
 
-### Populating the adapter with data
-To populate the adapter with data, call swapCursor() with an instance of SquidCursor:
+Your code generator plugin will now be able to generate getter and setter code that delegates to these methods more easily.
+
+### processVariableElement
+SquiDB code generator plugins can override the `processVariableElement` method to handle custom data types. The method signature looks like this:
+
 ```java
-PersonAdapter adapter = new PersonAdapter(context);
-SquidCursor<Person> cursor = ...;
-adapter.swapCursor(cursor);
+public boolean processVariableElement(VariableElement field, DeclaredTypeName fieldType);
 ```
 
-If you are calling swapCursor() to populate the adapter from LoaderCallbacks.onLoadFinished(), you are encouraged to call swapCursor(null) in onLoaderReset().
+(VariableElement is used by the Java annotation processing tool to represent a field at compile time--refer to the [Javadocs](http://docs.oracle.com/javase/7/docs/api/javax/lang/model/element/VariableElement.html) for more information. DeclaredTypeName is a proprietary representation of a class and its generic arguments at compile time designed for easy traversal.)
+
+This method will be called once for each field in the model spec until some plugin returns `true`. By returning `true`, a plugin has declared that field as "handled", and it will not be passed to any more plugins. To make it easy for these factories to recognize the fields they should handle and prevent other plugins from accidentally claiming the fields first, we recommend creating an annotation that you can bundle with your plugin--users can annotate fields they want handled by your plugin with this annotation, and your factory can ignore all fields that are not so annotated:
+
+```java
+// Custom annotation for your data type
+@Target(ElementType.FIELD)
+public @interface CustomDataProperty {}
+```
+
+A complete implementation of your Plugin subclass would look something like this:
+```java
+public class CustomDataFieldPlugin extends Plugin {
+
+    private static final DeclaredTypeName CUSTOM_DATA
+        = new DeclaredTypeName("com.mypackage.CustomData");
+
+    public CustomDataFieldPlugin(ModelSpec<?> modelSpec, PluginEnvironment pluginEnv) {
+        super(modelSpec, pluginEnv);
+    }
+
+    @Override
+    public boolean processVariableElement(VariableElement field, DeclaredTypeName fieldType) {
+        if (field.getAnnotation(CustomDataProperty.class) == null ||
+                !CUSTOM_DATA.equals(fieldType)) {
+            return false;
+        }
+        modelSpec.addPropertyGenerator(
+            new CustomDataPropertyGenerator(modelSpec, field, fieldType, utils));
+        return true;
+    }
+}
+```
+
+### PropertyGenerator
+PropertyGenerator subclasses are responsible for writing the actual code that goes into your model classes. While you can implement your own PropertyGenerators from scratch, we recommend subclassing on of the built-in BasicPropertyGenerator classes that have default implementations of nearly all the important methods. A BasicPropertyGenerator subclass exists for each basic type--BasicStringPropertyGenerator, BasicLongPropertyGenerator, etc., so you can just pick the one that corresponds to the data type you're serializing your custom data with and start with that.
+
+Let's continue our CustomData example. We've already decided to serialize our data to a String, so we'll subclass BasicStringPropertyGenerator. Then, there are a few methods we'll need to override: `registerAdditionalImports`, `getTypeForGetAndSet`, `writeGetterBody`, and `writeSetterBody`. The full implementation looks like this:
+
+```java
+public class CustomDataPropertyGenerator extends BasicStringPropertyGenerator {
+
+    private final DeclaredTypeName fieldType;
+    private static final DeclaredTypeName CUSTOM_DATA_PLUGIN_SUPPORT
+        = new DeclaredTypeName("com.mypackage.CustomDataPluginSupport");
+
+    public CustomDataPropertyGenerator(ModelSpec<?> modelSpec, VariableElement field,
+            DeclaredTypeName fieldType, AptUtils utils) {
+        super(modelSpec, field, utils);
+        this.fieldType = fieldType;
+    }
+
+    // Add imports required by this property here
+    @Override
+    protected void registerAdditionalImports(Set<DeclaredTypeName> imports) {
+        super.registerAdditionalImports(imports);
+        imports.add(CUSTOM_DATA_PLUGIN_SUPPORT);
+    }
+
+    // Defines the type passed/returned in get/set
+    @Override
+    protected DeclaredTypeName getTypeForGetAndSet() {
+        return fieldType;
+    }
+
+    // Generates getter implementation using the static helper class from earlier
+    @Override
+    protected void writeGetterBody(JavaFileWriter writer) throws IOException {
+        Expression body = Expressions.staticMethod(CUSTOM_DATA_PLUGIN_SUPPORT,
+            "getCustomData", "this", propertyName).returnExpr();
+        writer.writeStatement(body);
+    }
+
+    // Generates setter implementation using the static helper class from earlier
+    @Override
+    protected void writeSetterBody(JavaFileWriter writer, String argName) throws IOException {
+        Expression body = Expressions.staticMethod(CUSTOM_DATA_PLUGIN_SUPPORT,
+            "setCustomData", "this", propertyName, argName);
+        writer.writeStatement(body);
+        writer.writeStringStatement("return this");
+    }
+}
+```
+
+The generated getter and setter in the model class will look like this:
+```java
+public CustomData getCustomDataField() {
+    return CustomDataPluginSupport.getCustomData(this, CUSTOM_DATA_PROPERTY);
+}
+
+public MyModel setCustomDataField(CustomData data) {
+    CustomDataPluginSupport.setCustomData(this, CUSTOM_DATA_PROPERTY, data);
+    return this;
+}
+```
 
 ***
 See also:
-
-* [Using SquidCursorAdapter](https://github.com/yahoo/squidb/wiki/Using-SquidCursorAdapter)
+* [Taking control of code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation)
+* For a sample field handling plugin: [SquiDB Jackson plugin](https://github.com/yahoo/squidb/tree/master/squidb-jackson-plugin)
