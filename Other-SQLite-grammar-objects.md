@@ -1,7 +1,7 @@
-SquiDB includes several classes for building statements other than queries. You can apply these statements to your database by using either SquidDatabase.tryExecStatement() or the appropriately named methods in SquidDatabase: insert(), update(), and delete().
+SquiDB includes several classes for building statements other than queries. You can apply these statements to your database by using either SquidDatabase.tryExecStatement() or the appropriately named methods in SquidDatabase: `insert()`, `update()`, and `delete()`.
 
 ## Inserts
-Insert statements allow you to add new rows to a table with specific columns initialized to either some desired values, the values returned by a Query, or the column's default values. Inserts are typically useful for building or upgrading your database schema. The below example shows two different uses of Insert: the code in onTablesCreated() inserts some predetermined values to a table, while the code in onUpgrade() inserts data into a new table based on a Query.
+Insert statements allow you to add new rows to a table with specific columns initialized to either some desired values, the values returned by a Query, or the column's default values. Inserts are typically useful for building or upgrading your database schema. The below example shows two different uses of Insert: the code in onTablesCreated() inserts some predetermined values to a table, while the code in `onUpgrade()` inserts data into a new table based on a Query.
 ```java
 public class MyDatabase extends SquidDatabase {
 
@@ -25,11 +25,11 @@ public class MyDatabase extends SquidDatabase {
     }
 
     @Override
-    protected boolean onUpgrade(SQLiteDatabaseWrapper db, int oldVersion, int newVersion) {
+    protected boolean onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion) {
         switch(oldVersion) {
         case 1:
             // insert values based on a query
-            SqlTable deptBackup = Department.TABLE.as("deptBackup");
+            SqlTable<?> deptBackup = Department.TABLE.as("deptBackup");
             tryCreateTable(deptBackup);
             tryExecStatement(Insert.into(deptBackup).columns(Department.CODE, Department.NAME)
                     .select(Query.select(Department.CODE, Department.NAME).from(Department.TABLE)));
@@ -93,7 +93,7 @@ public class MyDatabase extends SquidDatabase {
     }
 
     @Override
-    protected boolean onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+    protected boolean onUpgrade(ISQLiteDatabase db, int oldVersion, int newVersion) {
         switch(oldVersion) {
         case 1:
             tryExecStatement(Update.table(Employee.TABLE).set(Employee.DEPT_CODE, 10)
@@ -119,7 +119,7 @@ public class MyDatabase extends SquidDatabase {
     /* ... other methods ... */
 
     @Override
-    protected void onTablesCreated(SQLiteDatabase db) {
+    protected void onTablesCreated(ISQLiteDatabase db) {
         // CREATE TRIGGER score_1000_get AFTER UPDATE OF score ON users
         //  WHEN OLD.score < 1000 AND NEW.score >= 1000 begin
         //    INSERT INTO achievements (userId, type) values (NEW._id, "score_1000", current_timestamp);
