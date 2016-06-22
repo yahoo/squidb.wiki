@@ -13,7 +13,7 @@ dependencies {
     compile 'com.yahoo.squidb:squidb-android:3.0.0'
 }
 ```
-When running on iOS, you will need to compile the `squidb-ios` module using j2objc. Note that j2objc requires building from sources, so you will just have to point your build script to the cloned sources in the `squidb-ios` directory.
+When running on iOS, you will need to compile SquiDB and the `squidb-ios` module using j2objc. Note that j2objc requires building from sources, so you will just have to point your build script to the cloned sources in the `squidb-ios` directory. See [this wiki page](https://github.com/yahoo/squidb/wiki/Compiling-for-iOS-using-j2objc) for more details about building SquiDB in a cross-platform library.
 
 The code generator also receives some updates to facilitate generating model objects that will work on either platform. By default, the code generator will now generate model objects with no Android-specific features (they will not implement Parcelable, work with ContentValues, etc.). If you don't care about these Android-specific features, you can use the code generator as-is with no additional configuration. If on the other hand you want to generate models that use these features for Android platforms, you can specify an option in your build.gradle's apt configuration:
 
@@ -130,3 +130,8 @@ In the developer's words, "J2ObjC is an open-source command-line tool from Googl
 When writing a cross-platform library, finding a good, robust mechanism for data storage can be daunting. The Android SQLite APIs depend heavily on Android OS features, and so the j2objc tool does not translate them.
 
 SquiDB 3.0 introduces a new module, `squidb-ios`. This module includes a fork of the Android SQLite APIs that removes all OS-level dependencies but preserves the structure and behavior of those APIs -- and this fork CAN be translated by j2objc. Because this module is a direct port of the Android code, consistent database behavior across platforms is guaranteed. Transaction nesting, locking, connection pooling, etc. -- it all behaves the same regardless of whether you're running on Android or iOS. Write your database code once in Java, and run it on both platforms.
+
+***
+
+See also:
+* [Compiling for iOS using j2objc](https://github.com/yahoo/squidb/wiki/Compiling-for-iOS-using-j2objc)
