@@ -2,11 +2,14 @@ SquiDB provides various options and APIs to give you a greater degree of control
 
 ## Compile-time options
 SquiDB supports the following compile-time option flags to alter the default code generation behavior:
+* `androidModels`: this option enables generating model classes with some additional Android-specific features, e.g., generated models will implement `Parcelable`.
 * `disableDefaultConstructors`: this option disables the four default constructors generated in each model class
-* `disableImplements`: this option disables processing of the @Implements annotation
-* `disableModelMethod`: this option disables processing of the @ModelMethod implementation, as well as the copying of instance and static methods from the model spec to the generated model class
+* `disableImplements`: this option disables processing of the `@Implements` annotation
+* `disableModelMethod`: this option disables processing of the `@ModelMethod` implementation, as well as the copying of instance and static methods from the model spec to the generated model class
 * `disableConstantCopying`: this option disables the copying of unhandled public static final fields from the model spec to the generated model as constants
-* `disableDefaultContentValues`: this option disables the in-memory default content values used as for fallback values in empty models
+* `disableDefaultValues`: this option disables the in-memory default values used as for fallback values in empty models
+* `disableJavadoc`: this option disables the copying of Javadocs from model specs to the generated models
+* `disableEnumProperties`: this option disables support for columns using an enum data type
 * `disableGettersAndSetters`: this option disables the default getters and setters that are generated for each column in the model
 
 Most users will not need to use these options unless they are specifically concerned with keeping their method count down or if they want to reimplement similar functionality using their own plugins. To use any of these option flags, you can declare them in the apt.arguments configuration of your build.gradle:
@@ -42,6 +45,7 @@ The `Plugin` class contains hooks allowing code to be added to the model before,
 * `emitConstructors`
 * `beforeEmitMethods`, `emitMethods`, and `afterEmitMethods`
 * `emitAdditionalJava`: called as the final step before the class declaration is closed
+* See the [Plugin class]() for all available hooks
 
 #### Examples
 Much of the core functionality of the code generator has been implemented as a collection of default plugins. See the classes in the [plugins package](https://github.com/yahoo/squidb/tree/master/squidb-processor/src/com/yahoo/squidb/processor/plugins/defaults) for examples of how to implement plugins.
@@ -50,7 +54,7 @@ Much of the core functionality of the code generator has been implemented as a c
 Plugins can also define custom handling for fields in a model spec, or add additional columns to the model that don't directly correspond to a field in the spec.
 
 #### Adding additional columns
-Plugins can add columns to models that don't correspond to a field in the spec itself using the `afterProcessVariableElements` hook. For example, one could imagine that certain tables in a database would correspond to remote entities on a server, with their own remote guids. A plugin could define an additional annotation @Syncable, and add a `GUID` field to any model specs annotated with @Syncable:
+Plugins can add columns to models that don't correspond to a field in the spec itself using the `afterProcessVariableElements` hook. For example, one could imagine that certain tables in a database would correspond to remote entities on a server, with their own remote guids. A plugin could define an additional annotation `@Syncable`, and add a `GUID` field to any model specs annotated with `@Syncable`:
 
 ```java
 public class SyncablePlugin extends Plugin {
@@ -102,13 +106,14 @@ Plugins may consist of a single jar, or (like SquiDB), they could consist of mul
 
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb:2.0.0' // SquiDB main project
-    compile 'com.yahoo.squidb:squidb-annotations:2.0.0' // SquiDB annotations project
-    apt 'com.yahoo.squidb:squidb-processor:2.0.0' // SquiDB code generator
+    compile 'com.yahoo.squidb:squidb:3.0.0' // SquiDB main project
+    compile 'com.yahoo.squidb:squidb-annotations:3.0.0' // SquiDB annotations project
+    apt 'com.yahoo.squidb:squidb-processor:3.0.0' // SquiDB code generator
 
-    compile project(':squidb-jackson-plugin') // Jackson plugin code module
-    compile project(':squidb-jackson-annotations') // Jackson plugin annotations
-    apt project(':squidb-jackson-compiler') // Jackson plugin compile-time code generator
+    // Example using squidb-json addon; replace with your own plugin modules
+    compile project(':squidb-json-plugin') // JSON plugin code module
+    compile project(':squidb-json-annotations') // JSON plugin annotations
+    apt project(':squidb-json-compiler') // JSON plugin compile-time code generator
 }
 ```
 
@@ -117,7 +122,7 @@ The code generation component of the plugin (i.e. the class extending `Plugin`) 
 ```gradle
 apt {
     arguments {
-        squidbPlugins 'com.yahoo.squidb.jackson.JacksonFieldPlugin,com.example.MyPlugin:high,com.example.AnotherPlugin:low'
+        squidbPlugins 'com.yahoo.squidb.json.JSONPlugin,com.example.MyPlugin:high,com.example.AnotherPlugin:low'
     }
 }
 ```
@@ -125,4 +130,5 @@ apt {
 
 See also:
 * [Adding SquiDB as a dependency](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency)
+* [JSON support in SquiDB](https://github.com/yahoo/squidb/wiki/JSON-support-in-SquiDB)
 * [Writing plugins for custom data types](https://github.com/yahoo/squidb/wiki/Writing-plugins-for-custom-data-types)
