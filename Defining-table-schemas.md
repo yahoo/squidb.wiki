@@ -3,14 +3,16 @@ Table schemas are represented in SquiDB with subclasses of TableModel. While it 
 Here's an example of a model spec class:
 
 ```java
+// Neither this spec class or its fields need to be public, as they're just a schema. The code
+// generator will generate a public API from the schema defined by this spec file.
 @TableModelSpec(className="Person", tableName="people")
-public class PersonSpec {
+class PersonSpec {
 
-    public String firstName;
+    String firstName;
 
-    public String lastName;
+    String lastName;
 
-    public int age;
+    int age;
 
 }
 ```
@@ -27,7 +29,7 @@ By default, SquiDB will generate a LongProperty defining the primary key column 
 
 ```java
 @TableModelSpec(className="Person", tableName="people")
-public class PersonSpec {
+class PersonSpec {
 
     @PrimaryKey
     long myId;
@@ -44,7 +46,7 @@ At this time, SquiDB only supports tables with a single `INTEGER PRIMARY KEY` co
 In SquiDB, all model entities/table schemas are defined separately, not relationally. In other words, you can't define a model where one property is a list of other models:
 ```java
 @TableModelSpec(className="Person", tableName="people")
-public class PersonSpec {
+class PersonSpec {
     String name;
     // This is not allowed
     List<Book> books;
