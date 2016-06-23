@@ -113,7 +113,7 @@ The `squidb-tests` and SquiDB sample projects both contain variations on this ki
 
 Note that `createOpenHelper` replaces the old (optional) `getOpenHelper` method that was used to connect to custom SQLite builds.
 
-Finally, all methods with Android dependencies (e.g. those using `ContentValues`) have been removed from the interface. These methods were deprecated in recent releases of SquiDB 2.0.x, and are not essential to any core SquiDB features, so it's unlikely this change will have much impact on the majority of users. The constructor for SquidDatabase now takes no arguments (instead of a Context argument).
+Finally, all methods with Android dependencies (e.g. those using `ContentValues`) have been removed from the interface. These methods were deprecated in recent releases of SquiDB 2.0.x, and are not essential to any core SquiDB features, so it's unlikely this change will have much impact on the majority of users. The constructor for SquidDatabase now takes no arguments (instead of a Context argument). The `disableDefaultContentValues` option in the code generator has been renamed to `disableDefaultValues`.
 
 ### SquidCursor changes
 SquidCursor is no longer an instance of `android.database.Cursor`. Instead, it implements SquiDB's new `ICursor` interface, which is just a redeclaration of the majority of the Android Cursor interface in the SquiDB namespace. All of the core methods for interacting with the cursor are still there, so you will probably be able to continue using SquidCursor as you have been with no changes necessary. The one exception: if you are running on Android, and you need to get an instance of an Android Cursor from a SquidCursor (e.g. if you are implementing a ContentProvider), you can do this:
