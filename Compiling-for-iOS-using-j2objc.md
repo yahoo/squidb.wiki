@@ -16,3 +16,10 @@ When compiling for iOS, you will need to build at minimum the following modules 
 * `squidb`
 * `squidb-annotations`
 * `squidb-ios` (both Java files in the `src` directory and native source files in the `native` directory)
+
+### Setting up SquidDatabase
+You will need to set up your SquidDatabase subclass so that it provides the low-level SQLite module that is appropriate to the platform at runtime. On Android, this is probably an instance of `AndroidOpenHelper` found in the `squidb-android` module; on iOS, this is an instance of `IOSOpenHelper` found in the `squidb-ios` module. For an example of how to do this, see the SquiDB sample projects. Files of interest:
+
+* [`TasksDatabase`](https://github.com/yahoo/squidb/blob/master/samples/squidb-sample-core/src/main/java/com/yahoo/squidb/sample/database/TasksDatabase.java), a SquidDatabase subclass
+* [`OpenHelperCreator`](https://github.com/yahoo/squidb/blob/master/samples/squidb-sample-core/src/main/java/com/yahoo/squidb/sample/database/OpenHelperCreator.java), a platform-agnostic mechanism for providing ISQLiteOpenHelper instances to a SquidDatabase
+* [`AppDelegate.m`](https://github.com/yahoo/squidb/blob/master/samples/squidb-ios-sample/squidb-ios-sample/AppDelegate.m#L30), where the OpenHelperCreator is initialized at runtime for iOS
