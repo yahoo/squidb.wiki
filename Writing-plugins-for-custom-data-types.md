@@ -106,7 +106,7 @@ public class CustomDataPropertyGenerator extends BasicStringPropertyGenerator {
 
     // Defines the type passed/returned in get/set
     @Override
-    protected DeclaredTypeName getTypeForGetAndSet() {
+    protected DeclaredTypeName getTypeForAccessors() {
         return fieldType;
     }
 
