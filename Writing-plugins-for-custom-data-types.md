@@ -11,9 +11,9 @@ Your plugin will probably be easiest to write if you first create a class with t
 public static class CustomDataPluginSupport {
 
     public static CustomData getCustomData(AbstractModel fromModel, StringProperty property) {
-        // The transitory values are purposed as a cache, so
-        // deserialization only needs to happen once. If serialization and deserialization
-        // are cheap, you can probably skip caching.
+        // The transitory values are purposed as a cache, so deserialization only needs to 
+        // happen once. If serialization and deserialization are cheap, you can probably 
+        // skip caching.
         if (!model.checkTransitory(property.getName())) {
             CustomData myData = null;
             if (model.containsValue(property)) {
