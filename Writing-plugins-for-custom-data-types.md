@@ -12,7 +12,8 @@ public static class CustomDataPluginSupport {
 
     public static CustomData getCustomData(AbstractModel fromModel, StringProperty property) {
         // The transitory values are purposed as a cache, so
-        // deserialization only needs to happen once
+        // deserialization only needs to happen once. If serialization and deserialization
+        // are cheap, you can probably skip caching.
         if (!model.checkTransitory(property.getName())) {
             CustomData myData = null;
             if (model.containsValue(property)) {
