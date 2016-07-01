@@ -144,4 +144,5 @@ public MyModel setCustomDataField(CustomData data) {
 ***
 See also:
 * [Taking control of code generation](https://github.com/yahoo/squidb/wiki/Taking-control-of-code-generation)
+* [User-created plugins](https://github.com/yahoo/squidb/wiki/User-created-plugins): some code generation plugins created by the community of SquiDB users
 * For a sample field handling plugin: [SquiDB JSON plugin](https://github.com/yahoo/squidb/tree/master/squidb-addons/squidb-json)
