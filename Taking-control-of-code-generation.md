@@ -132,3 +132,4 @@ See also:
 * [Adding SquiDB as a dependency](https://github.com/yahoo/squidb/wiki/Adding-SquiDB-as-a-dependency)
 * [JSON support in SquiDB](https://github.com/yahoo/squidb/wiki/JSON-support-in-SquiDB)
 * [Writing plugins for custom data types](https://github.com/yahoo/squidb/wiki/Writing-plugins-for-custom-data-types)
+* [User-created plugins](https://github.com/yahoo/squidb/wiki/User-created-plugins): some code generation plugins created by the community of SquiDB users
