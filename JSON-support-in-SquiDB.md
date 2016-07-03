@@ -10,9 +10,9 @@ To use this feature, all three modules of `squidb-json` are required. This inclu
 dependencies {
     // ... other squidb dependencies appear here
 
-    compile 'com.yahoo.squidb.squidb-json-annotations:3.0.0'
-    compile 'com.yahoo.squidb.squidb-json-plugin:3.0.0'
-    apt 'com.yahoo.squidb.squidb-json-compiler:3.0.0'
+    compile 'com.yahoo.squidb:squidb-json-annotations:3.0.0'
+    compile 'com.yahoo.squidb:squidb-json-plugin:3.0.0'
+    apt 'com.yahoo.squidb:squidb-json-compiler:3.0.0'
 }
 
 apt {
