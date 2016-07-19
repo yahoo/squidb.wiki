@@ -14,7 +14,7 @@ class PersonSpec {
 
 While this will still generate a StringProperty FIRST_NAME in the generated model file, the underlying table schema will have the column name as "fname" instead of "firstName", and will have a default value of "" instead of null. See the [ColumnSpec](https://github.com/yahoo/squidb/blob/master/squidb-annotations/src/com/yahoo/squidb/annotations/ColumnSpec.java) Javadocs for all available options.
 
-### @Primary key
+### @PrimaryKey
 
 For information on primary keys and the `@PrimaryKey` annotation, see [this wiki page](https://github.com/yahoo/squidb/wiki/Primary-keys).
 
