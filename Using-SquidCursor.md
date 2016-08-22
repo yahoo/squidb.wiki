@@ -1,8 +1,15 @@
-SquidCursor is a decorator that wraps a standard Android Cursor. SquidDatabase's query() method returns a SquidCursor, and is the only method in the framework to do so. Because SquidCursor is a CursorWrapper, you can use one anywhere a standard Cursor is expected.
+SquidCursor is a decorator that wraps a low-level ICursor object. (ICursor is a platform-agnostic re-declaration of android.database.Cursor). SquidDatabase's query() method returns a SquidCursor, and is the only method in the framework to do so. SquidCursor itself implements the ICursor interface, so you can use it in the same way you would use an Android cursor -- methods like `moveToFirst()`, `moveToNext()`, `isAfterLast()` etc. all work in exactly the same way as a standard Android cursor.
+
+If in an Android app you need an actual instance of android.database.Cursor, you can cast the result of SquidCursor.getCursor() like so:
+
+```java
+SquidCursor<Person> myCursor = ...;
+Cursor androidCursor = (Cursor) myCursor.getCursor();
+```
 
 ### So what's special about SquidCursor?
 #### Typesafe getter
-There is only one method in SquidCursor that you may find yourself using on a regular basis: get(Property\<T\>). This get method leverages SquiDB's type safety features to get the correct type out of a cursor column without needing to know the index of the column or which cursor getter to call.
+There is only one additional method in SquidCursor that you may find yourself using on a regular basis: `get(Property<T>)`. This get method leverages SquiDB's type safety features to get the correct type out of a cursor column without needing to know the index of the column or which cursor getter to call.
 
 ```java
 String firstName = cursor.get(Person.FIRST_NAME);
