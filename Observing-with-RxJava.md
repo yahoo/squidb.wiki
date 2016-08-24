@@ -50,14 +50,6 @@ dependencies {
 }
 ```
 
-It is available as a separate add-on module, which you will need to add as a dependency in your build.gradle:
-
-```gradle
-dependencies {
-    compile 'com.yahoo.squidb:squidb-recyclerview:3.1.2'
-}
-```
-
 Note that `squidb-reactive` includes a dependency on a particular version of RxJava, which may not match the version you would prefer to use in your own project. If you want to force a particular version of RxJava to be used in your own project, you should exclude this transitive dependency. For example:
 ```gradle
 dependencies {
