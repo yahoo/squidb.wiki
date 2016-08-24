@@ -27,7 +27,7 @@ loader.setNotificationUri(Person.CONTENT_URI);
 If you are using the support libraries for fragments and require a version of SquidCursorLoader that also uses the support library, you can add the `squidb-support-loader` module as a dependency:
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb-support-loader:2.0.0'
+    compile 'com.yahoo.squidb:squidb-support-loader:3.1.2'
 }
 ```
 This module contains SquidSupportCursorLoader, a version of SquidCursorLoader suitable for use with the support libraries.
