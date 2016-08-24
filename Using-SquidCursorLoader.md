@@ -40,7 +40,7 @@ dependencies {
     }
 }
 ```
-There are various other gradle strategies to exclude transitive dependencies as documented [here](https://docs.gradle.org/current/userguide/dependency_management.html#sub:exclude_transitive_dependencies)
+There are various other gradle strategies to exclude transitive dependencies as documented [here](https://docs.gradle.org/current/userguide/dependency_management.html#sub:exclude_transitive_dependencies).
 ***
 
 See also:
