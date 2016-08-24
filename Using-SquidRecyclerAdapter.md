@@ -1,10 +1,4 @@
-SquidRecyclerAdapter is an implementation of RecyclerView.Adapter that wraps a SquidCursor. It is available as a separate add-on module, which you will need to add as a dependency in your build.gradle:
-
-```gradle
-dependencies {
-    compile 'com.yahoo.squidb:squidb-recyclerview:3.1.2'
-}
-```
+SquidRecyclerAdapter is an implementation of RecyclerView.Adapter that wraps a SquidCursor.
 
 ### Constructing a SquidRecyclerAdapter
 SquidRecyclerAdapter is an abstract class. Implementations of SquidRecyclerAdapter are paired with an implementation of SquidViewHolder -- a ViewHolder that also holds a reusable model instance. For example:
@@ -51,6 +45,25 @@ adapter.swapCursor(cursor);
 ```
 
 If you are calling swapCursor() to populate the adapter from LoaderCallbacks.onLoadFinished(), you are encouraged to call swapCursor(null) in onLoaderReset().
+
+### Adding SquidRecyclerAdapter as a dependency
+SquidRecyclerAdapter is available as a separate add-on module, which you will need to add as a dependency in your build.gradle:
+
+```gradle
+dependencies {
+    compile 'com.yahoo.squidb:squidb-recyclerview:3.1.2'
+}
+```
+
+Note that `squidb-recyclerview` includes a dependency on the Android support library (recyclerview-v7). If you want to force a particular version of the support library to be used in your own project, you should exclude this transitive dependency. For example:
+```gradle
+dependencies {
+    compile('com.yahoo.squidb:squidb-recyclerview:3.1.2') {
+        exclude module: 'recyclerview-v7' // Exclude the support lib dependency by module name
+    }
+}
+```
+There are various other gradle strategies to exclude transitive dependencies as documented [here](https://docs.gradle.org/current/userguide/dependency_management.html#sub:exclude_transitive_dependencies)
 
 ***
 See also:
