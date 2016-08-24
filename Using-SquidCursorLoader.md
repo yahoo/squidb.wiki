@@ -32,6 +32,15 @@ dependencies {
 ```
 This module contains SquidSupportCursorLoader, a version of SquidCursorLoader suitable for use with the support libraries.
 
+Note that `squidb-support-loader` includes a dependency on the Android support library (support-v4). If you want to force a particular version of the support library to be used in your own project, you should exclude this transitive dependency. For example:
+```gradle
+dependencies {
+    compile('com.yahoo.squidb:squidb-support-loader:3.1.2') {
+        exclude module: 'support-v4' // Exclude the support lib dependency by module name
+    }
+}
+```
+There are various other gradle strategies to exclude transitive dependencies as documented [here](https://docs.gradle.org/current/userguide/dependency_management.html#sub:exclude_transitive_dependencies)
 ***
 
 See also:
