@@ -49,6 +49,25 @@ dependencies {
     compile 'com.yahoo.squidb:squidb-reactive:3.1.2'
 }
 ```
+
+It is available as a separate add-on module, which you will need to add as a dependency in your build.gradle:
+
+```gradle
+dependencies {
+    compile 'com.yahoo.squidb:squidb-recyclerview:3.1.2'
+}
+```
+
+Note that `squidb-reactive` includes a dependency on a particular version of RxJava, which may not match the version you would prefer to use in your own project. If you want to force a particular version of RxJava to be used in your own project, you should exclude this transitive dependency. For example:
+```gradle
+dependencies {
+    compile('com.yahoo.squidb:squidb-reactive:3.1.2') {
+        exclude module: 'rxjava' // Exclude the support lib dependency by module name
+    }
+}
+```
+There are various other gradle strategies to exclude transitive dependencies as documented [here](https://docs.gradle.org/current/userguide/dependency_management.html#sub:exclude_transitive_dependencies)
+
 ***
 See also:
 * [Listening for data changes](https://github.com/yahoo/squidb/wiki/Listening-for-data-changes)
