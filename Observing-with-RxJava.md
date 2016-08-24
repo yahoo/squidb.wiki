@@ -46,7 +46,7 @@ assertEquals(1, callCount.get());
 To add `squidb-reactive` as a dependency in build.gradle:
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb-reactive:2.0.0'
+    compile 'com.yahoo.squidb:squidb-reactive:3.1.2'
 }
 ```
 ***
