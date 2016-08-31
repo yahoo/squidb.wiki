@@ -16,3 +16,6 @@ SquiDB is a SQLite database library for Android and iOS. It is a fully-featured 
 * [How to use model classes](https://github.com/yahoo/squidb/wiki/How-to-use-model-classes)
 * [SquiDB's query builder](https://github.com/yahoo/squidb/wiki/SquiDB's-query-builder)
 * [Using SquidDatabase](https://github.com/yahoo/squidb/wiki/Using-SquidDatabase)
+
+## Support
+If you have questions not answered by this wiki, come join our chat at [gitter.im](https://gitter.im/yahoo/squidb) and we'll try to help you out.
