@@ -12,12 +12,19 @@ dependencies {
 
     compile 'com.yahoo.squidb:squidb-json-annotations:3.0.0'
     compile 'com.yahoo.squidb:squidb-json-plugin:3.0.0'
-    apt 'com.yahoo.squidb:squidb-json-compiler:3.0.0'
+    annotationProcessor 'com.yahoo.squidb:squidb-json-compiler:3.0.0'
 }
 
-apt {
-    arguments {
-        squidbPlugins 'com.yahoo.squidb.json.JSONPlugin'
+android {
+    ...
+    defaultConfig {
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = [
+                        squidbPlugins : 'com.yahoo.squidb.json.JSONPlugin',
+                ]
+            }
+        }
     }
 }
 ```
