@@ -1,7 +1,7 @@
 ### Adding SquiDB as a dependency
 The SquiDB code generator uses the Java Annotation Processing Tool, or APT. You're probably already familiar with APT, even if you don't know it--it's used by a variety of popular projects, including Square's dependency injector [Dagger](http://square.github.io/dagger/).
 
-For enabling APT code generation in your project, we recommend using [this gradle plugin](https://bitbucket.org/hvisser/android-apt). The plugin is easy to apply to your project by adding to your `build.gradle` file. A gradle file for a project that depends on SquiDB would look something like this:
+As of version 2.2.0, the Android Gradle plugin has first-class support for configuring annotation processors. The examples below use this default support, but if you are using an older version of the gradle plugin, you can also use the third-party [android-apt plugin](https://bitbucket.org/hvisser/android-apt). A gradle file for a project that depends on SquiDB would look something like this:
 
 ```gradle
 buildscript {
@@ -10,7 +10,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.neenbedankt.gradle.plugins:android-apt:1.8'
+        classpath 'com.android.tools.build:gradle:2.2.2'
         ...
     }
 }
@@ -19,17 +19,15 @@ repositories {
     jcenter()
 }
 
-apply plugin: 'com.neenbedankt.android-apt'
-
 dependencies {
-    compile 'com.yahoo.squidb:squidb:3.1.2'
-    compile 'com.yahoo.squidb:squidb-annotations:3.1.2'
-    compile 'com.yahoo.squidb:squidb-android:3.1.2'
-    apt 'com.yahoo.squidb:squidb-processor:3.1.2'
+    compile 'com.yahoo.squidb:squidb:3.1.3'
+    compile 'com.yahoo.squidb:squidb-annotations:3.1.3'
+    compile 'com.yahoo.squidb:squidb-android:3.1.3'
+    annotationProcessor 'com.yahoo.squidb:squidb-processor:3.1.3'
 }
 ```
 
-As you can see, you will need the `squidb`, `squidb-annotations`, and `squidb-android` projects as compiled dependencies, but you only need to depend on the `squidb-processor` project with the apt plugin. This will prevent the processor from being included in your final apk, since it is only needed/relevant at compile time.
+As you can see, you will need the `squidb`, `squidb-annotations`, and `squidb-android` projects as compiled dependencies, but you only need to depend on the `squidb-processor` project using the `annotationProcessor` configuration. This will prevent the processor from being included in your final apk, since it is only needed/relevant at compile time.
 
 The SquiDB artifacts are available via jCenter, so you will need to make sure you have `jcenter()` in your `repositories` block.
 
@@ -55,7 +53,7 @@ dependencies {
     compile project(':squidb')
     compile project(':squidb-annotations')
     compile project(':squidb-android')
-    apt project(':squidb-processor')
+    annotationProcessor project(':squidb-processor')
 }
 ```
 
