@@ -12,8 +12,27 @@ SquiDB supports the following compile-time option flags to alter the default cod
 * `disableEnumProperties`: this option disables support for columns using an enum data type
 * `disableGettersAndSetters`: this option disables the default getters and setters that are generated for each column in the model
 
-Most users will not need to use these options unless they are specifically concerned with keeping their method count down or if they want to reimplement similar functionality using their own plugins. To use any of these option flags, you can declare them in the apt.arguments configuration of your build.gradle:
+Most users will not need to use these options unless they are specifically concerned with keeping their method count down or if they want to reimplement similar functionality using their own plugins. To use any of these option flags, you can declare them like so:
 
+```gradle
+// Note: This example is for the Android Gradle plugin's built-in support for annotation processors,
+// available as of plugin version 2.2.0. If using the deprecated android-apt plugin, see below
+android {
+    ...
+    defaultConfig {
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = [
+                        squidbPlugins : '<comma separated plugin list>',
+                        squidbOptions : 'disableDefaultContentValues,disableGettersAndSetters'
+                ]
+            }
+        }
+    }
+}
+```
+
+If using the deprecated android-apt plugin, the configuration would look like this:
 ```gradle
 apt {
     arguments {
@@ -106,23 +125,30 @@ Plugins may consist of a single jar, or (like SquiDB), they could consist of mul
 
 ```gradle
 dependencies {
-    compile 'com.yahoo.squidb:squidb:3.0.0' // SquiDB main project
-    compile 'com.yahoo.squidb:squidb-annotations:3.0.0' // SquiDB annotations project
-    apt 'com.yahoo.squidb:squidb-processor:3.0.0' // SquiDB code generator
+    compile 'com.yahoo.squidb:squidb:3.1.3' // SquiDB main project
+    compile 'com.yahoo.squidb:squidb-annotations:3.1.3' // SquiDB annotations project
+    annotationProcessor 'com.yahoo.squidb:squidb-processor:3.1.3' // SquiDB code generator
 
     // Example using squidb-json addon; replace with your own plugin modules
     compile project(':squidb-json-plugin') // JSON plugin code module
     compile project(':squidb-json-annotations') // JSON plugin annotations
-    apt project(':squidb-json-compiler') // JSON plugin compile-time code generator
+    annotationProcessor project(':squidb-json-compiler') // JSON plugin compile-time code generator
 }
 ```
 
 The code generation component of the plugin (i.e. the class extending `Plugin`) needs to be declared in the apt.arguments configuration of your build.gradle, using a comma separated list of fully qualified class names. If you want plugins to run in a particular order (or take precedence over default plugins), you can declare a priority of "high", "normal", or "low" on the plugins listed. Default is normal:
 
 ```gradle
-apt {
-    arguments {
-        squidbPlugins 'com.yahoo.squidb.json.JSONPlugin,com.example.MyPlugin:high,com.example.AnotherPlugin:low'
+android {
+    ...
+    defaultConfig {
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = [
+                        squidbPlugins : 'com.yahoo.squidb.json.JSONPlugin,com.example.MyPlugin:high,com.example.AnotherPlugin:low'
+                ]
+            }
+        }
     }
 }
 ```
